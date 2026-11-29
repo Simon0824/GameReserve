@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Reservations.Domain.Aggregates;
 using Reservations.Domain.Primitives;
 
@@ -8,7 +7,7 @@ public interface IReservationsRepository
 {
     void AddReservationProfile(ReservationProfile reservationProfile);
     Task<Reservation?> GetReservationById(ReservationId reservationId, CancellationToken cancellationToken);
-    Task<IReadOnlyList<ReservationProfile?>> GetReservationProfiles(CancellationToken cancellationToken);
+    Task<IReadOnlyList<ReservationProfile?>> GetReservationProfiles(CancellationToken cancellationToken, int? page, int? pageSize);
     Task<ReservationProfile?> GetReservationProfileById(ReservationProfileId reservationProfileId, CancellationToken cancellationToken);
     Task<ReservationProfile?> GetReservationProfileByUserId(UserId userId, CancellationToken cancellationToken);
     Task<bool> CheckReservationDates(Guid gameId, DateTimeOffset startDate, DateTimeOffset endDate, CancellationToken cancellationToken);

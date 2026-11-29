@@ -3,13 +3,13 @@ using Reservations.Application.DTOs;
 using Reservations.Domain.Interfaces;
 using SharedKernel.Domain.Abstractions;
 
-public record GetReservationProfilesQuery() : IRequest<Result<GetReservationProfilesResultDTO>>;
+public record GetReservationProfilesQuery(int? Page, int? PageSize) : IRequest<Result<GetReservationProfilesResultDTO>>;
 public class GetReservationProfilesQueryHandler(IReservationsRepository reservationsRepository) : IRequestHandler<GetReservationProfilesQuery,
                                                                                                                   Result<GetReservationProfilesResultDTO>>
 {
     public async Task<Result<GetReservationProfilesResultDTO>> Handle(GetReservationProfilesQuery request, CancellationToken cancellationToken)
     {
-        var profiles = await reservationsRepository.GetReservationProfiles(cancellationToken);
+        var profiles = await reservationsRepository.GetReservationProfiles(cancellationToken, request.Page, request.PageSize);
 
         var profilesResult = profiles.Select(profile =>
         {
@@ -22,9 +22,9 @@ public class GetReservationProfilesQueryHandler(IReservationsRepository reservat
         });
 
 
-        var message = profiles.Count == 0 ? 
-                                "No reservation profiles found"
-                                : "Reservation profiles retrieved succesfully";
+        var message = profiles.Count == 0 
+                                    ? "No reservation profiles found"
+                                    : "Reservation profiles retrieved succesfully";
 
         return new GetReservationProfilesResultDTO(message, profilesResult);
     }

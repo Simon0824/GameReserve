@@ -89,9 +89,9 @@ public class IdentityController(ISender sender) : ControllerBase
 
     [HttpGet]
     [Authorize(Roles = UserRoles.Admin)]
-    public async Task<IResult> GetUsers()
+    public async Task<IResult> GetUsers(int? page, int? pageSize)
     {
-         var resultDTO = await sender.Send(new GetUsersQuery());
+         var resultDTO = await sender.Send(new GetUsersQuery(page, pageSize));
 
          return resultDTO.Match<Results<Ok<GetUsersQueryDTO>, ProblemHttpResult>>(
           onSuccess: users => TypedResults.Ok(users),

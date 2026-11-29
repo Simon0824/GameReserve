@@ -43,9 +43,23 @@ public class UserRepository(UserManager<User> userManager, IdentityContext conte
         return await userManager.GetRolesAsync(user);
     }
 
-    public async Task<IEnumerable<User>> GetUsers(CancellationToken cancellationToken)
+    public async Task<IEnumerable<User>> GetUsers(CancellationToken cancellationToken, int? page, int? pageSize)
     {
-        return await userManager.Users.AsNoTracking().ToListAsync();
+        IQueryable<User> users = userManager.Users;
+
+        int currentPage = page ?? 1;
+        int currentPageSize = pageSize ?? 10;
+
+        if(currentPage < 1) 
+                currentPage = 1;
+        
+        if(currentPageSize < 1)
+                currentPageSize = 10;
+
+        users = users.Skip((currentPage -1) * currentPageSize)
+                           .Take(currentPageSize);
+
+        return await users.AsNoTracking().ToListAsync();
     }
     public async Task<IdentityResult> DeleteUser(User user)
     {

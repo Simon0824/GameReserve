@@ -27,9 +27,9 @@ public class GamesController(ISender sender) : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IResult> GetGames()
+    public async Task<IResult> GetGames(int? page, int? pageSize)
     {
-        var resultDTO = await sender.Send(new GetGamesCatalogQuery());
+        var resultDTO = await sender.Send(new GetGamesCatalogQuery(page, pageSize));
 
         return resultDTO.Match<Results<Ok<GetGamesQueryDTO>, ProblemHttpResult>>(
             onSuccess: games => TypedResults.Ok(games),

@@ -15,7 +15,7 @@ public class CachedGameRepository(IDistributedCache cache, IGameRepository decor
 
     DistributedCacheEntryOptions GamesTtl = new()
     {
-        AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2)
+        AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(10)
     };
 
     DistributedCacheEntryOptions GamesByIdTtl = new()
@@ -89,14 +89,14 @@ public class CachedGameRepository(IDistributedCache cache, IGameRepository decor
         return game;
     }
 
-    public async Task<List<Game>> GetGames(CancellationToken cancellationToken)
+    public async Task<List<Game>> GetGames(CancellationToken cancellationToken, int? page, int? pageSize)
     {
         var cachedGames = await cache.GetStringAsync(_cachedGames, cancellationToken);
 
         List<Game> games;
         if(string.IsNullOrEmpty(cachedGames))
         {
-            games = await decorated.GetGames(cancellationToken);
+            games = await decorated.GetGames(cancellationToken, page, pageSize);
 
             if(games == null)
                 return games!;

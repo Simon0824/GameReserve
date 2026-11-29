@@ -20,7 +20,7 @@ public class CachedReservationRepository(
 
     DistributedCacheEntryOptions AllProfilesTtl = new()
     {
-        AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30)
+        AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(10)
     };
 
     DistributedCacheEntryOptions ProfileTtl = new()
@@ -59,7 +59,10 @@ public class CachedReservationRepository(
         cache.Remove(_cachedReservationsProfiles);
     }
 
-    public async Task<IReadOnlyList<ReservationProfile?>> GetReservationProfiles(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ReservationProfile?>> GetReservationProfiles(
+                                                                CancellationToken cancellationToken, 
+                                                                int? page, 
+                                                                int? pageSize)
     {
         var cachedProfiles = await cache.GetStringAsync(_cachedReservationsProfiles, cancellationToken);
 
@@ -67,7 +70,7 @@ public class CachedReservationRepository(
 
         if(string.IsNullOrEmpty(cachedProfiles))
         {
-            reservationProfiles = await decorated.GetReservationProfiles(cancellationToken);
+            reservationProfiles = await decorated.GetReservationProfiles(cancellationToken, page, pageSize);
 
 
             if(reservationProfiles == null)

@@ -8,6 +8,6 @@ public interface IGameRepository
     Task DeleteGameAsync(GameId gameId, CancellationToken cancellationToken);
     Task<Game?> FindGame(string Title, CancellationToken cancellationToken);
     Task<Game?> FindGameById(GameId gameId, CancellationToken cancellationToken);
-    Task<List<Game>> GetGames(CancellationToken cancellationToken);
+    Task<List<Game>> GetGames(CancellationToken cancellationToken, int? page, int? pageSize);
     Task SaveChanges(CancellationToken cancellationToken);
 }

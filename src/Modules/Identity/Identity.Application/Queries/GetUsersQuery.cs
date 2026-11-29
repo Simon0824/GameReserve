@@ -4,12 +4,13 @@ using MediatR;
 using SharedKernel.Domain.Abstractions;
 
 namespace Identity.Application.Queries;
-public record GetUsersQuery : IRequest<Result<GetUsersQueryDTO>>;
+public record GetUsersQuery(int? Page, int? PageSize) : IRequest<Result<GetUsersQueryDTO>>;
 public class GetUsersQueryHandler(IUserRepository userRepository) : IRequestHandler<GetUsersQuery, Result<GetUsersQueryDTO>>
 {
-    public async Task<Result<GetUsersQueryDTO>> Handle(GetUsersQuery request, CancellationToken token)
+    public async Task<Result<GetUsersQueryDTO>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
-        var users = await userRepository.GetUsers(token);
+        var users = await userRepository.GetUsers(cancellationToken, request.Page, request.PageSize);
+        
         var result = new List<GetUsersResultDTO>();
         var message = users.Count() == 0 ?
                             "No users found" : "Users retrieved succesfully";

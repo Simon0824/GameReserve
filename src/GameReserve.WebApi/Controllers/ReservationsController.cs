@@ -68,9 +68,9 @@ public class ReservationsController(ISender sender) : ControllerBase
 
     [HttpGet("reservation-profiles")]
     [Authorize(Roles = UserRoles.Admin)]
-    public async Task<IResult> GetReservationProfiles()
+    public async Task<IResult> GetReservationProfiles(int? page, int? pageSize)
     {
-        var resultDTO = await sender.Send(new GetReservationProfilesQuery());
+        var resultDTO = await sender.Send(new GetReservationProfilesQuery(page, pageSize));
 
         return resultDTO.Match<Results<Ok<GetReservationProfilesResultDTO>, ProblemHttpResult>>(
             onSuccess: profiles => TypedResults.Ok(profiles),

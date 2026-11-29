@@ -16,7 +16,7 @@ public class CachedUserRepository(IDistributedCache cache, IUserRepository decor
 
     DistributedCacheEntryOptions UsersTtl = new()
     {
-        AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1)
+        AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(10)
     };
 
     DistributedCacheEntryOptions UsersByEmailTtl = new()
@@ -111,14 +111,14 @@ public class CachedUserRepository(IDistributedCache cache, IUserRepository decor
         return await decorated.GetUserRole(user);
     }
 
-    public async Task<IEnumerable<User>> GetUsers(CancellationToken cancellationToken)
+    public async Task<IEnumerable<User>> GetUsers(CancellationToken cancellationToken, int? page, int? pageSize)
     {
         var cachedUsers = await cache.GetStringAsync(_cachedUsers, cancellationToken);
 
         IEnumerable<User> users;
         if(string.IsNullOrEmpty(cachedUsers))
         {
-            users = await decorated.GetUsers(cancellationToken);
+            users = await decorated.GetUsers(cancellationToken, page, pageSize);
             if(users == null)
                 return users!;
 

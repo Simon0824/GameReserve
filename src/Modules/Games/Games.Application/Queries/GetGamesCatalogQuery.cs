@@ -4,12 +4,12 @@ using MediatR;
 using SharedKernel.Domain.Abstractions;
 
 namespace Games.Application.Queries;
-public record GetGamesCatalogQuery() : IRequest<Result<GetGamesQueryDTO>>;
+public record GetGamesCatalogQuery(int? Page, int? PageSize) : IRequest<Result<GetGamesQueryDTO>>;
 public class GetGamesCatalogQueryHandler(IGameRepository gameRepository) : IRequestHandler<GetGamesCatalogQuery, Result<GetGamesQueryDTO>>
 {
     public async Task<Result<GetGamesQueryDTO>> Handle(GetGamesCatalogQuery request, CancellationToken cancellationToken)
     {
-        var games = await gameRepository.GetGames(cancellationToken);
+        var games = await gameRepository.GetGames(cancellationToken, request.Page, request.PageSize);
         var result = new List<GetGamesCatalogResultDTO>();
 
         var message = games.Count() == 0 ?

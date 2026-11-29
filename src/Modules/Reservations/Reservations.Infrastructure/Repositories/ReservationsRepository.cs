@@ -15,12 +15,27 @@ public class ReservationsRepository(ReservationsContext context) : IReservations
         context.ReservationProfiles.Add(reservationProfile);
     }
 
-    public async Task<IReadOnlyList<ReservationProfile?>> GetReservationProfiles(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ReservationProfile?>> GetReservationProfiles(
+                                                                CancellationToken cancellationToken, 
+                                                                int? page, 
+                                                                int? pageSize)
     {
-        return await context.ReservationProfiles
-                            .Include(p => p.Reservations)
-                            .AsNoTracking()
-                            .ToListAsync(cancellationToken);
+        IQueryable<ReservationProfile> profiles = context.ReservationProfiles.Include(p => p.Reservations);
+
+        int currentPage = page ?? 1;
+        int currentPageSize = pageSize ?? 10;
+
+        if(currentPage < 1) 
+                currentPage = 1;
+        
+        if(currentPageSize < 1)
+                currentPageSize = 10;
+
+        profiles = profiles.Skip((currentPage -1) * currentPageSize)
+                           .Take(currentPageSize);
+
+        return await profiles.AsNoTracking()
+                             .ToListAsync(cancellationToken);
     }
 
     public async Task<Reservation?> GetReservationById(ReservationId reservationId, CancellationToken cancellationToken)
