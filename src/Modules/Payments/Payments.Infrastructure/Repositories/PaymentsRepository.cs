@@ -12,7 +12,7 @@ public class PaymentsRepository(PaymentsContext context) : IPaymentsRepository
         context.Payments.Add(payment);
     }
 
-    public async Task<Payment?> GetPaymentByExternalId(PaymentId paymentId, CancellationToken cancellationToken)
+    public async Task<Payment?> GetPaymentByPaymentId(PaymentId paymentId, CancellationToken cancellationToken)
     {
         return await context.Payments
                             .FirstOrDefaultAsync(

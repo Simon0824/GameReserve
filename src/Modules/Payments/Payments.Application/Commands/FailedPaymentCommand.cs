@@ -8,7 +8,7 @@ using SharedKernel.Domain.Abstractions;
 using SharedKernel.IntegrationEvents;
 
 namespace Payments.Application.Commands;
-public record FailedPaymentCommand(string PaymentId) : ICommand<Result>;
+public record FailedPaymentCommand(Guid PaymentId) : ICommand<Result>;
 public class FailedPaymentCommandHandler(
     IPaymentsRepository paymentsRepository, 
     ILogger<FailedPaymentCommandHandler> logger, 
@@ -16,7 +16,7 @@ public class FailedPaymentCommandHandler(
 {
     public async Task<Result> Handle(FailedPaymentCommand request, CancellationToken cancellationToken)
     {
-        var payment = await paymentsRepository.GetPaymentByExternalId(new PaymentId(Guid.Parse(request.PaymentId)), cancellationToken);
+        var payment = await paymentsRepository.GetPaymentByPaymentId(new PaymentId(request.PaymentId), cancellationToken);
 
         if(payment is null) 
         {

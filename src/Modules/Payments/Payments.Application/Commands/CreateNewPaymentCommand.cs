@@ -40,7 +40,7 @@ public class CreateNewPaymentCommandHandler(
         {
             logger.LogWarning($"Currency is not set");  
 
-            await sender.Send(new FailedPaymentCommand(payment.Id.Value.ToString()));
+            await sender.Send(new FailedPaymentCommand(payment.Id.Value));
             return;
         }
         
@@ -50,7 +50,7 @@ public class CreateNewPaymentCommandHandler(
 
             logger.LogWarning($"Amount is less than actual price! You need {change}zl");
 
-            await sender.Send(new FailedPaymentCommand(payment.Id.Value.ToString()));    
+            await sender.Send(new FailedPaymentCommand(payment.Id.Value));    
 
             return;
         }

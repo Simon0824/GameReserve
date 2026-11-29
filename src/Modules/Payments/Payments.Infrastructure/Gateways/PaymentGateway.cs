@@ -18,7 +18,8 @@ public class StripePaymentGateway(IConfiguration configuration) : IPaymentGatewa
             Currency = "usd",
             Metadata = new Dictionary<string, string>
             {
-                {"reservationid", reservationId.Value.ToString()}
+                {"reservationid", reservationId.Value.ToString()},
+                {"paymentId", paymentId.Value.ToString()}
             },
             AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions
             {

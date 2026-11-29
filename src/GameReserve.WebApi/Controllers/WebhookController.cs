@@ -23,12 +23,21 @@ public class WebhookController(IConfiguration configuration, ISender sender) : C
             switch(stripeEvent.Type)
             {
                 case "payment_intent.succeeded":
-                var succeededPayment = stripeEvent.Data.Object as PaymentIntent;
-                await sender.Send(new ConfirmPaymentCommand(succeededPayment!.Id));
+
+                    var succeededPayment = stripeEvent.Data.Object as PaymentIntent;
+                    var successPaymentId = Guid.Parse(succeededPayment!.Metadata["paymentId"]);
+
+                    await sender.Send(new ConfirmPaymentCommand(successPaymentId));
+
                 break;
                 case "payment_intent.payment_failed":
-                var failedPayment = stripeEvent.Data.Object as PaymentIntent;
-                await sender.Send(new FailedPaymentCommand(failedPayment!.Id));
+
+                    var failedPayment = stripeEvent.Data.Object as PaymentIntent;
+                    var failedPaymentId = Guid.Parse(failedPayment!.Metadata["paymentId"]);
+
+                    Console.WriteLine($"PAYMENT ID: {failedPaymentId}");
+
+                    await sender.Send(new FailedPaymentCommand(failedPaymentId));
                 break;
             }
             return Ok();
