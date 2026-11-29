@@ -59,18 +59,16 @@ public class CachedReservationRepository(
         cache.Remove(_cachedReservationsProfiles);
     }
 
-    public async Task<IReadOnlyList<ReservationProfile?>> GetReservationProfiles(
-                                                                CancellationToken cancellationToken, 
-                                                                int? page, 
-                                                                int? pageSize)
+    public async Task<IQueryable<ReservationProfile?>> GetReservationProfiles(
+                                                                CancellationToken cancellationToken)
     {
         var cachedProfiles = await cache.GetStringAsync(_cachedReservationsProfiles, cancellationToken);
 
-        IReadOnlyList<ReservationProfile?> reservationProfiles;
+        IQueryable<ReservationProfile?> reservationProfiles;
 
         if(string.IsNullOrEmpty(cachedProfiles))
         {
-            reservationProfiles = await decorated.GetReservationProfiles(cancellationToken, page, pageSize);
+            reservationProfiles = await decorated.GetReservationProfiles(cancellationToken);
 
 
             if(reservationProfiles == null)
@@ -90,7 +88,7 @@ public class CachedReservationRepository(
                         )
                     ).ToList()
                 )
-            ).ToList();
+            );
 
             await cache.SetStringAsync(
                     _cachedReservationsProfiles,
@@ -101,14 +99,14 @@ public class CachedReservationRepository(
             return reservationProfiles;
         }
 
-        var deserializedProfiles = JsonSerializer.Deserialize<List<CachedReservationProfileDto>>(cachedProfiles)!;
+        var deserializedProfiles = JsonSerializer.Deserialize<IQueryable<CachedReservationProfileDto>>(cachedProfiles)!;
         reservationProfiles =  deserializedProfiles
             .Select(profile =>
                     ReservationProfile.Rehydrate(
                         new ReservationProfileId(profile.Id),
                         new UserId(profile.UserId),
                         profile.Reservations.Select(ToDomain))
-                        ).ToList();
+                        );
 
         return reservationProfiles;
     }

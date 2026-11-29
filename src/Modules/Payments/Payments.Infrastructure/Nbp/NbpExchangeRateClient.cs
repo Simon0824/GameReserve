@@ -14,6 +14,7 @@ public class NbpExchangeRateClient(IDistributedCache cache,
 
     public async Task SetExchange(CancellationToken cancellationToken)
     {
+
         foreach(string currency in Enum.GetNames(typeof(PaymentCurrency)))
         {
             if(currency != PaymentCurrency.none.ToString())

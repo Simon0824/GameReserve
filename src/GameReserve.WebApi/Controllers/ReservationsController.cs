@@ -9,6 +9,7 @@ using Reservations.Application.Commands;
 using Reservations.Application.DTOs;
 using Reservations.Application.Queries;
 using Reservations.Domain.Primitives;
+using SharedKernel.Domain.Abstractions;
 using SharedKernel.Domain.Constants;
 
 namespace GameReserve.WebApi.Controllers;
@@ -72,7 +73,7 @@ public class ReservationsController(ISender sender) : ControllerBase
     {
         var resultDTO = await sender.Send(new GetReservationProfilesQuery(page, pageSize));
 
-        return resultDTO.Match<Results<Ok<GetReservationProfilesResultDTO>, ProblemHttpResult>>(
+        return resultDTO.Match<Results<Ok<PagedList<GetReservationProfilesListResultDTO>>, ProblemHttpResult>>(
             onSuccess: profiles => TypedResults.Ok(profiles),
             onFailure: error => error.ToProblem()
         );

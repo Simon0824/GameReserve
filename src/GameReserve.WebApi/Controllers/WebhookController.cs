@@ -35,8 +35,6 @@ public class WebhookController(IConfiguration configuration, ISender sender) : C
                     var failedPayment = stripeEvent.Data.Object as PaymentIntent;
                     var failedPaymentId = Guid.Parse(failedPayment!.Metadata["paymentId"]);
 
-                    Console.WriteLine($"PAYMENT ID: {failedPaymentId}");
-
                     await sender.Send(new FailedPaymentCommand(failedPaymentId));
                 break;
             }
