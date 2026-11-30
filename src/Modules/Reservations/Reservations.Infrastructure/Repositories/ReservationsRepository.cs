@@ -16,11 +16,13 @@ public class ReservationsRepository(ReservationsContext context) : IReservations
     }
 
     public async Task<IQueryable<ReservationProfile?>> GetReservationProfiles(CancellationToken cancellationToken)
-                                                                    => context.ReservationProfiles.Include(r => r.Reservations).AsNoTracking();
+                                                                    => context.ReservationProfiles.Include(r => r.Reservations)
+                                                                                                  .AsNoTracking();
 
-    public async Task<Reservation?> GetReservationById(ReservationId reservationId, CancellationToken cancellationToken)
-                                                                            => await context.Reservations
-                                                                                    .FirstOrDefaultAsync(r => r.Id == reservationId, cancellationToken);
+    public async Task<Reservation?> GetReservationById(
+                    ReservationId reservationId, 
+                    CancellationToken cancellationToken) => await context.Reservations
+                                                                         .FirstOrDefaultAsync(r => r.Id == reservationId, cancellationToken);
 
     public async Task<ReservationProfile?> GetReservationProfileById(ReservationProfileId reservationProfileId, CancellationToken cancellationToken)
     {

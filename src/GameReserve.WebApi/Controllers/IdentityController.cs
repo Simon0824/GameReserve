@@ -8,6 +8,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using SharedKernel.Domain.Abstractions;
 using SharedKernel.Domain.Constants;
 
 namespace GameReserve.WebApi.Controllers;
@@ -93,7 +94,7 @@ public class IdentityController(ISender sender) : ControllerBase
     {
          var resultDTO = await sender.Send(new GetUsersQuery(page, pageSize));
 
-         return resultDTO.Match<Results<Ok<GetUsersQueryDTO>, ProblemHttpResult>>(
+         return resultDTO.Match<Results<Ok<PagedList<GetUsersResultDTO>>, ProblemHttpResult>>(
           onSuccess: users => TypedResults.Ok(users),
           onFailure: error => error.ToProblem()
          );

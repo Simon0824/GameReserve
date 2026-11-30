@@ -20,8 +20,6 @@ public class GetReservationProfilesQueryHandler(IReservationsRepository reservat
                                 .ToList()
         ));
 
-        var pagedResult = await PagedList<GetReservationProfilesListResultDTO>.CreatePageList(profilesResult, request.Page, request.PageSize);
-
-        return pagedResult;
+        return await PagedList<GetReservationProfilesListResultDTO>.CreatePageList(profilesResult, request.Page, request.PageSize);
     }
 }

@@ -43,40 +43,17 @@ public class UserRepository(UserManager<User> userManager, IdentityContext conte
         return await userManager.GetRolesAsync(user);
     }
 
-    public async Task<IEnumerable<User>> GetUsers(CancellationToken cancellationToken, int? page, int? pageSize)
-    {
-        IQueryable<User> users = userManager.Users;
+    public async Task<IQueryable<User>> GetUsers(CancellationToken cancellationToken) => userManager.Users.AsNoTracking();
+    public async Task<IdentityResult> DeleteUser(User user) => await userManager.DeleteAsync(user);
 
-        int currentPage = page ?? 1;
-        int currentPageSize = pageSize ?? 10;
 
-        if(currentPage < 1) 
-                currentPage = 1;
-        
-        if(currentPageSize < 1)
-                currentPageSize = 10;
-
-        users = users.Skip((currentPage -1) * currentPageSize)
-                           .Take(currentPageSize);
-
-        return await users.AsNoTracking().ToListAsync();
-    }
-    public async Task<IdentityResult> DeleteUser(User user)
-    {
-        return await userManager.DeleteAsync(user);
-    }
-
-    public void AddRefreshToken(RefreshToken refreshToken)
-    {
-        context.refreshTokens.Add(refreshToken);
-    }
+    public void AddRefreshToken(RefreshToken refreshToken) => context.refreshTokens.Add(refreshToken);
 
     public async Task<RefreshToken?> FindRefreshToken(string refreshToken, CancellationToken cancellationToken)
-    {
-        return await context.refreshTokens
-                     .Include(u => u.User)
-                     .FirstOrDefaultAsync(t => t.Token == refreshToken && t.ExpiresOnUtc > DateTime.UtcNow, cancellationToken);
-    }
+                                => await context.refreshTokens
+                                                .Include(u => u.User)
+                                                .FirstOrDefaultAsync(t => t.Token == refreshToken && 
+                                                                          t.ExpiresOnUtc > DateTime.UtcNow, cancellationToken);
 
 
     public async Task<RefreshToken?> FindRefreshTokenByUser(string userId, CancellationToken cancellationToken)

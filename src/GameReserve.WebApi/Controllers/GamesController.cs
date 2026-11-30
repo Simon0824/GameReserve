@@ -33,7 +33,7 @@ public class GamesController(ISender sender) : ControllerBase
     {
         var resultDTO = await sender.Send(new GetGamesCatalogQuery(page, pageSize));
 
-        return resultDTO.Match<Results<Ok<PagedList<Game>>, ProblemHttpResult>>(
+        return resultDTO.Match<Results<Ok<PagedList<GetGamesCatalogResultDTO>>, ProblemHttpResult>>(
             onSuccess: games => TypedResults.Ok(games),
             onFailure: error => error.ToProblem());
     }

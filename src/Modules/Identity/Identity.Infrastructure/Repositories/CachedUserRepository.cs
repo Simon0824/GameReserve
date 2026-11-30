@@ -111,14 +111,14 @@ public class CachedUserRepository(IDistributedCache cache, IUserRepository decor
         return await decorated.GetUserRole(user);
     }
 
-    public async Task<IEnumerable<User>> GetUsers(CancellationToken cancellationToken, int? page, int? pageSize)
+    public async Task<IQueryable<User>> GetUsers(CancellationToken cancellationToken)
     {
         var cachedUsers = await cache.GetStringAsync(_cachedUsers, cancellationToken);
 
-        IEnumerable<User> users;
+        IQueryable<User> users;
         if(string.IsNullOrEmpty(cachedUsers))
         {
-            users = await decorated.GetUsers(cancellationToken, page, pageSize);
+            users = await decorated.GetUsers(cancellationToken);
             if(users == null)
                 return users!;
 
@@ -127,7 +127,7 @@ public class CachedUserRepository(IDistributedCache cache, IUserRepository decor
             return users;
         }
 
-        var deserializedUsers = JsonSerializer.Deserialize<IEnumerable<User>>(cachedUsers!);
+        var deserializedUsers = JsonSerializer.Deserialize<IQueryable<User>>(cachedUsers!);
 
         users = deserializedUsers!;
         return users;

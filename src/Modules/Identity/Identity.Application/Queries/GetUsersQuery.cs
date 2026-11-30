@@ -1,32 +1,20 @@
 using Identity.Application.DTOs;
 using Identity.Domain.Interfaces;
+using Identity.Domain.UserAggregate;
 using MediatR;
 using SharedKernel.Domain.Abstractions;
 
 namespace Identity.Application.Queries;
-public record GetUsersQuery(int? Page, int? PageSize) : IRequest<Result<GetUsersQueryDTO>>;
-public class GetUsersQueryHandler(IUserRepository userRepository) : IRequestHandler<GetUsersQuery, Result<GetUsersQueryDTO>>
+public record GetUsersQuery(int? Page, int? PageSize) : IRequest<Result<PagedList<GetUsersResultDTO>>>;
+public class GetUsersQueryHandler(IUserRepository userRepository) : IRequestHandler<GetUsersQuery, Result<PagedList<GetUsersResultDTO>>>
 {
-    public async Task<Result<GetUsersQueryDTO>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
+    public async Task<Result<PagedList<GetUsersResultDTO>>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
-        var users = await userRepository.GetUsers(cancellationToken, request.Page, request.PageSize);
-        
-        var result = new List<GetUsersResultDTO>();
-        var message = users.Count() == 0 ?
-                            "No users found" : "Users retrieved succesfully";
+        var users = await userRepository.GetUsers(cancellationToken);
 
-        if(users.Count() == 0) return new GetUsersQueryDTO(message, Enumerable.Empty<GetUsersResultDTO>());
+        var usersDTO = users.Select(u => new GetUsersResultDTO(u.Id, u.FullName, u.Email!, u.Status));
 
-        foreach(var user in users)
-        {
-            result.Add(new GetUsersResultDTO(
-                user.Id,
-                user.FullName,
-                user.Email!,
-                user.Status
-            ));
-        }
 
-        return new GetUsersQueryDTO(message, result);
+        return await PagedList<GetUsersResultDTO>.CreatePageList(usersDTO, request.Page, request.PageSize);
     }
 }

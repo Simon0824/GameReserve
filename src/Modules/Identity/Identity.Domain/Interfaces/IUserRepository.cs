@@ -12,7 +12,7 @@ public interface IUserRepository
     Task<IdentityResult> ChangePassword(User user, string CurrentPassword, string NewPassword);
     Task<IdentityResult> AddUserRole(User user);
     Task<IList<string>> GetUserRole(User user);
-    Task<IEnumerable<User>> GetUsers(CancellationToken cancellationToken, int? page, int? pageSize);
+    Task<IQueryable<User>> GetUsers(CancellationToken cancellationToken);
     Task<IdentityResult> DeleteUser(User user);
     void AddRefreshToken(RefreshToken refreshToken);
     Task<RefreshToken?> FindRefreshToken(string refreshToken, CancellationToken cancellationToken);
