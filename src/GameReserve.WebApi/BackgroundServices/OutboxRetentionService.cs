@@ -35,7 +35,7 @@ public class OutboxRetentionService(IServiceScopeFactory scopeFactory, ILogger<O
         }
         catch(Exception ex)
         {
-            logger.LogError("Operation failed", ex);
+            logger.LogError(ex, "An error occured");
         }
         finally
         {

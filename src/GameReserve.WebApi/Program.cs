@@ -89,6 +89,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddHostedService<AdminSeedingService>();
 builder.Services.AddHostedService<OutboxRetentionService>();
+builder.Services.AddHostedService<InboxRetentionService>();
 builder.Services.AddHostedService<OutboxEventProcessService>();
 builder.Services.AddHostedService<InboxBackgroundService>();
 builder.Services.AddHostedService<SetExchangeRate>();

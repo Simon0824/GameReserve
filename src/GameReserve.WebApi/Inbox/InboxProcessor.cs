@@ -50,4 +50,12 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
             }
         }
     }
+
+    public async Task ExecuteRetentionAsync(CancellationToken cancellationToken)
+    {
+        await context.Set<InboxMessage>().Where(
+                                            e => e.ProcessedOnTime != null 
+                                            && (DateTime.UtcNow - e.ProcessedOnTime) > TimeSpan.FromDays(1))
+                                            .ExecuteDeleteAsync();
+    }
 }

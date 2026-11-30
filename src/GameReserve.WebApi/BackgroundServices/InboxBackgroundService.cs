@@ -15,12 +15,13 @@ public class InboxBackgroundService(ILogger<InboxBackgroundService> logger,
             while(!stoppingToken.IsCancellationRequested)
             {
                 using var scope = scopeFactory.CreateAsyncScope();
+
                 var inboxReservations = scope.ServiceProvider.GetRequiredService<InboxProcessor<ReservationsContext>>();
                 var inboxPayments = scope.ServiceProvider.GetRequiredService<InboxProcessor<PaymentsContext>>();
 
                 await Task.WhenAll(
-                inboxReservations.ExecuteAsync(stoppingToken),
-                inboxPayments.ExecuteAsync(stoppingToken)
+                    inboxReservations.ExecuteAsync(stoppingToken),
+                    inboxPayments.ExecuteAsync(stoppingToken)
                 );
 
                 await Task.Delay(TimeSpan.FromMilliseconds(Frequency));
