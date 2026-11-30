@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Payments.Domain.Aggregates;
+using Payments.Domain.Enums;
 using Payments.Domain.Interfaces;
 using Payments.Domain.Primitives;
 using Payments.Infrastructure.Data;
@@ -21,9 +22,8 @@ public class PaymentsRepository(PaymentsContext context) : IPaymentsRepository
 
     public async Task<bool> FindReservationDuplicate(ReservationId reservationId, CancellationToken cancellationToken)
     {
-        return await context.Payments
-                            .AnyAsync(
-                                p => p.ReservationId == reservationId, cancellationToken);
+        return await context.Payments.Where(p => p.Status == PaymentStatus.Completed)
+                                     .AnyAsync(p => p.ReservationId == reservationId, cancellationToken);
     }
 
     public async Task<bool> SetExternalIdToPayment(PaymentId paymentId, ExternalPaymentId externalPaymentId, CancellationToken cancellationToken)

@@ -27,7 +27,7 @@ public class CreateNewPaymentCommandHandler(
         var isDuplicate = await paymentsRepository.FindReservationDuplicate(request.ReservationId, cancellationToken);
 
         if(isDuplicate)
-            throw new Exception($"There is a duplicate of this reservatio, ID: {request.ReservationId.Value}");
+            throw new Exception($"There is a duplicate of this reservation, ID: {request.ReservationId}");
 
         var payment = Payment.CreatePayment(request.ReservationId, request.Amount);
 
@@ -40,8 +40,10 @@ public class CreateNewPaymentCommandHandler(
         {
             logger.LogWarning($"Currency is not set");  
 
-            await sender.Send(new FailedPaymentCommand(payment.Id.Value));
-            return;
+            var isFailed = await sender.Send(new FailedPaymentCommand(payment.Id.Value));
+
+            if(isFailed.IsFailed)
+                throw new Exception($"Cannot proccess failed payment: {isFailed.Error.Code}");
         }
         
         if(amount < request.CalculatedPrice)
@@ -50,9 +52,10 @@ public class CreateNewPaymentCommandHandler(
 
             logger.LogWarning($"Amount is less than actual price! You need {change}zl");
 
-            await sender.Send(new FailedPaymentCommand(payment.Id.Value));    
+            var isFailed = await sender.Send(new FailedPaymentCommand(payment.Id.Value));
 
-            return;
+            if(isFailed.IsFailed)
+                throw new Exception($"Cannot proccess failed payment: {isFailed.Error.Code}");
         }
         
         if(amount > request.CalculatedPrice)
@@ -64,13 +67,12 @@ public class CreateNewPaymentCommandHandler(
 
 
 
-        var externalPaymentId = await paymentGateway.CreatePaymentIntentAsync(
-                                                                    request.ReservationId, 
-                                                                    payment.Id,
-                                                                    amount, 
-                                                                    request.CalculatedPrice,
-                                                                    request.PaymentCurrency, 
-                                                                    request.CardType);
+        var externalPaymentId = await paymentGateway.CreatePaymentIntentAsync(request.ReservationId, 
+                                                                              payment.Id,
+                                                                              amount, 
+                                                                              request.CalculatedPrice,
+                                                                              request.PaymentCurrency, 
+                                                                              request.CardType);
 
         var isSet = await paymentsRepository.SetExternalIdToPayment(payment.Id, new ExternalPaymentId(externalPaymentId), cancellationToken);
 
