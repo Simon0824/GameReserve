@@ -22,7 +22,7 @@ public class PaymentsRepository(PaymentsContext context) : IPaymentsRepository
 
     public async Task<bool> FindReservationDuplicate(ReservationId reservationId, CancellationToken cancellationToken)
     {
-        return await context.Payments.Where(p => p.Status == PaymentStatus.Completed)
+        return await context.Payments.Where(p => p.Status != PaymentStatus.Failed)
                                      .AnyAsync(p => p.ReservationId == reservationId, cancellationToken);
     }
 

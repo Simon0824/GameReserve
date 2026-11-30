@@ -7,7 +7,7 @@ namespace GameReserve.WebApi.Outbox;
 public class OutboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider) where TContext : DbContext
 {
     private const int BatchSize = 10;
-    public async Task ExecuteAsync(CancellationToken cancellationToken)
+    public async Task ExecuteEventProcessingAsync(CancellationToken cancellationToken)
     {
         var messages = await context.Set<OutboxMessage>()
                                 .Where(m => m.ProcessedOnTime == null)
@@ -47,5 +47,13 @@ public class OutboxProcessor<TContext>(TContext context, IServiceProvider servic
                                 m.SetProperty(m => m.Error, ex.Message), cancellationToken);
             }
         }
+    }
+
+    public async Task ExecuteRetentionAsync(CancellationToken cancellationToken)
+    {
+        await context.Set<OutboxMessage>().Where(
+                                            e => e.ProcessedOnTime != null 
+                                            && (DateTime.UtcNow - e.ProcessedOnTime) > TimeSpan.FromDays(1))
+                                            .ExecuteDeleteAsync();
     }
 }

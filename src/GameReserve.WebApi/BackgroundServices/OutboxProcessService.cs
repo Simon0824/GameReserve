@@ -4,7 +4,7 @@ using Payments.Infrastructure.Data;
 using Reservations.Infrastructure.Data;
 
 namespace GameReserve.WebApi.BackgroundServices;
-public class OutboxBackgroundService(ILogger<OutboxBackgroundService> logger, 
+public class OutboxEventProcessService(ILogger<OutboxEventProcessService> logger, 
                                      IServiceScopeFactory scopeFactory) : BackgroundService
 {
     private const int Frequency = 6000;
@@ -20,10 +20,17 @@ public class OutboxBackgroundService(ILogger<OutboxBackgroundService> logger,
                 var outboxPayments = scope.ServiceProvider.GetRequiredService<OutboxProcessor<PaymentsContext>>();
                 var outboxReservations = scope.ServiceProvider.GetRequiredService<OutboxProcessor<ReservationsContext>>();
 
+
                 await Task.WhenAll(
-                    outboxIdentity.ExecuteAsync(stoppingToken),
-                    outboxPayments.ExecuteAsync(stoppingToken),
-                    outboxReservations.ExecuteAsync(stoppingToken)
+                    outboxIdentity.ExecuteRetentionAsync(stoppingToken),
+                    outboxPayments.ExecuteRetentionAsync(stoppingToken),
+                    outboxReservations.ExecuteRetentionAsync(stoppingToken)
+                );
+
+                await Task.WhenAll(
+                    outboxIdentity.ExecuteEventProcessingAsync(stoppingToken),
+                    outboxPayments.ExecuteEventProcessingAsync(stoppingToken),
+                    outboxReservations.ExecuteEventProcessingAsync(stoppingToken)
                 );
 
                 await Task.Delay(TimeSpan.FromMilliseconds(Frequency));
