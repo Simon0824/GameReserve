@@ -20,13 +20,6 @@ public class OutboxEventProcessService(ILogger<OutboxEventProcessService> logger
                 var outboxPayments = scope.ServiceProvider.GetRequiredService<OutboxProcessor<PaymentsContext>>();
                 var outboxReservations = scope.ServiceProvider.GetRequiredService<OutboxProcessor<ReservationsContext>>();
 
-
-                await Task.WhenAll(
-                    outboxIdentity.ExecuteRetentionAsync(stoppingToken),
-                    outboxPayments.ExecuteRetentionAsync(stoppingToken),
-                    outboxReservations.ExecuteRetentionAsync(stoppingToken)
-                );
-
                 await Task.WhenAll(
                     outboxIdentity.ExecuteEventProcessingAsync(stoppingToken),
                     outboxPayments.ExecuteEventProcessingAsync(stoppingToken),
