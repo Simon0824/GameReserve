@@ -2,9 +2,7 @@ using System.Text.Json;
 using Games.Domain.GameAggregate;
 using Games.Domain.Interfaces;
 using Games.Domain.Primitives;
-using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.Extensions.Caching.Distributed;
-using Scrutor;
 
 namespace Games.Infrastructure.Repositories;
 public class CachedGameRepository(IDistributedCache cache, IGameRepository decorated) : IGameRepository
@@ -89,11 +87,11 @@ public class CachedGameRepository(IDistributedCache cache, IGameRepository decor
         return game;
     }
 
-    public async Task<List<Game>> GetGames(CancellationToken cancellationToken, int? page, int? pageSize)
+    public async Task<IQueryable<Game>> GetGames(CancellationToken cancellationToken, int? page, int? pageSize)
     {
         var cachedGames = await cache.GetStringAsync(_cachedGames, cancellationToken);
 
-        List<Game> games;
+        IQueryable<Game> games;
         if(string.IsNullOrEmpty(cachedGames))
         {
             games = await decorated.GetGames(cancellationToken, page, pageSize);
@@ -106,7 +104,7 @@ public class CachedGameRepository(IDistributedCache cache, IGameRepository decor
             return games;
         }
 
-        var deserializedGames = JsonSerializer.Deserialize<List<Game>>(cachedGames);
+        var deserializedGames = JsonSerializer.Deserialize<IQueryable<Game>>(cachedGames);
 
         games = deserializedGames!;
 

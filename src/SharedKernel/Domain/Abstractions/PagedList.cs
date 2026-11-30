@@ -31,6 +31,7 @@ public class PagedList<T>
         if(currentPageSize < 1) 
                 currentPageSize = 10;
 
+
         var items = await query.Skip((currentPage - 1) * currentPageSize).Take(currentPageSize).ToListAsync();
 
         return new(items, currentPage, currentPageSize, totalCount); 

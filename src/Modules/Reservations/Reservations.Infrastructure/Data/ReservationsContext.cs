@@ -42,6 +42,7 @@ public class PublishDomainEventsInterceptor(IPublisher publisher) : SaveChangesI
                               .Select(entries => entries.Entity)
                               .Where(entity => entity.DomainEvents.Count > 0)
                               .ToList();
+                              
         var domainEvents = entities.SelectMany(entity => entity.DomainEvents).ToList();
 
         foreach(var domainEvent in domainEvents)

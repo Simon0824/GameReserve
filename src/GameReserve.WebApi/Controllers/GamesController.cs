@@ -2,10 +2,12 @@ using GameReserve.WebApi.Extensions;
 using Games.Application.Commands;
 using Games.Application.DTOs;
 using Games.Application.Queries;
+using Games.Domain.GameAggregate;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using SharedKernel.Domain.Abstractions;
 using SharedKernel.Domain.Constants;
 
 namespace GameReserve.WebApi.Controllers;
@@ -31,7 +33,7 @@ public class GamesController(ISender sender) : ControllerBase
     {
         var resultDTO = await sender.Send(new GetGamesCatalogQuery(page, pageSize));
 
-        return resultDTO.Match<Results<Ok<GetGamesQueryDTO>, ProblemHttpResult>>(
+        return resultDTO.Match<Results<Ok<PagedList<Game>>, ProblemHttpResult>>(
             onSuccess: games => TypedResults.Ok(games),
             onFailure: error => error.ToProblem());
     }
