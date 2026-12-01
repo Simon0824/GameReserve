@@ -56,6 +56,6 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
         await context.Set<InboxMessage>().Where(
                                             e => e.ProcessedOnTime != null 
                                             && (DateTime.UtcNow - e.ProcessedOnTime) > TimeSpan.FromDays(1))
-                                            .ExecuteDeleteAsync();
+                                            .ExecuteDeleteAsync(cancellationToken);
     }
 }

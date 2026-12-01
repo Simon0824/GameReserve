@@ -127,9 +127,9 @@ public class CachedUserRepository(IDistributedCache cache, IUserRepository decor
             return users;
         }
 
-        var deserializedUsers = JsonSerializer.Deserialize<IQueryable<User>>(cachedUsers!);
+        var deserializedUsers = JsonSerializer.Deserialize<List<User>>(cachedUsers);
 
-        users = deserializedUsers!;
+        users = deserializedUsers!.AsQueryable();
         return users;
     }
     public async Task<IdentityResult> DeleteUser(User user)

@@ -8,6 +8,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SharedKernel.Domain.Abstractions;
 using SharedKernel.Domain.Constants;
 
@@ -16,6 +17,7 @@ namespace GameReserve.WebApi.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
+[EnableRateLimiting("per-user")]
 public class IdentityController(ISender sender) : ControllerBase
 {
     [HttpPost]

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 
 namespace SharedKernel.Domain.Abstractions;
 public class PagedList<T>
@@ -20,20 +21,32 @@ public class PagedList<T>
 
     public static async Task<PagedList<T>> CreatePageList(IQueryable<T> query, int? page, int? pageSize)
     {
-        var totalCount = await query.CountAsync();
-
         int currentPage = page ?? 1;
         int currentPageSize = pageSize ?? 10;
 
         if(currentPage < 1) 
-                currentPage = 1;
-        
+                    currentPage = 1;
+            
         if(currentPageSize < 1) 
-                currentPageSize = 10;
+                    currentPageSize = 10;
+
+        if(query.Provider is IAsyncQueryProvider)
+        {
+            var totalCount = await query.CountAsync();
 
 
-        var items = await query.Skip((currentPage - 1) * currentPageSize).Take(currentPageSize).ToListAsync();
+            var items = await query.Skip((currentPage - 1) * currentPageSize).Take(currentPageSize).ToListAsync();
 
-        return new(items, currentPage, currentPageSize, totalCount); 
+            return new(items, currentPage, currentPageSize, totalCount); 
+        }
+        else
+        {
+            var totalCount = query.Count();
+
+
+            var items = query.Skip((currentPage - 1) * currentPageSize).Take(currentPageSize).ToList();
+
+            return new(items, currentPage, currentPageSize, totalCount); 
+        }
     }
 }

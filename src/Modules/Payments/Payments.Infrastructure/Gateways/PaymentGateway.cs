@@ -15,7 +15,7 @@ public class StripePaymentGateway(IConfiguration configuration) : IPaymentGatewa
         var options = new PaymentIntentCreateOptions()
         {
             Amount = (long)(amount * 100),
-            Currency = "usd",
+            Currency = "pln",
             Metadata = new Dictionary<string, string>
             {
                 {"reservationid", reservationId.Value.ToString()},

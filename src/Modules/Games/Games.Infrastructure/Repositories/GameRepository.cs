@@ -35,9 +35,7 @@ public class GameRepository(GamesContext context) : IGameRepository
                 cancellationToken);
     }
 
-    public async Task<IQueryable<Game>> GetGames(CancellationToken cancellationToken, 
-                                           int? page, 
-                                           int? pageSize) => context.games.AsNoTracking();
+    public async Task<IQueryable<Game>> GetGames(CancellationToken cancellationToken) => context.games.AsNoTracking();
 
 
     public async Task SaveChanges(CancellationToken cancellationToken)

@@ -10,7 +10,7 @@ public class GetGamesCatalogQueryHandler(IGameRepository gameRepository) : IRequ
 {
     public async Task<Result<PagedList<GetGamesCatalogResultDTO>>> Handle(GetGamesCatalogQuery request, CancellationToken cancellationToken)
     {
-        var games = await gameRepository.GetGames(cancellationToken, request.Page, request.PageSize);
+        var games = await gameRepository.GetGames(cancellationToken);
         
         var result = new List<GetGamesCatalogResultDTO>();
 

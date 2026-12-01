@@ -54,6 +54,6 @@ public class OutboxProcessor<TContext>(TContext context, IServiceProvider servic
         await context.Set<OutboxMessage>().Where(
                                             e => e.ProcessedOnTime != null 
                                             && (DateTime.UtcNow - e.ProcessedOnTime) > TimeSpan.FromDays(1))
-                                            .ExecuteDeleteAsync();
+                                            .ExecuteDeleteAsync(cancellationToken);
     }
 }

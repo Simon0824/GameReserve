@@ -1,4 +1,7 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using GameReserve.WebApi.BackgroundServices;
@@ -12,6 +15,9 @@ using Games.Infrastructure.Data;
 using GemeReserve.WebApi.Inbox;
 using Identity.Infrastructure.Data;
 using MassTransit;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Payments.Application.PaymentsInboxConsumer;
@@ -103,6 +109,54 @@ builder.Services.AddHealthChecks()
             .AddDbContextCheck<GamesContext>()
             .AddDbContextCheck<PaymentsContext>();
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.OnRejected = async (context, token) =>
+    {
+        if(context.Lease.TryGetMetadata(MetadataName.RetryAfter, out TimeSpan retryAfter))
+        {
+            context.HttpContext.Response.Headers.RetryAfter = $"{retryAfter.TotalSeconds}";
+
+            ProblemDetailsFactory problemDetailsFactory = context.HttpContext.RequestServices.GetRequiredService<ProblemDetailsFactory>();
+            ProblemDetails problemDetails = problemDetailsFactory.CreateProblemDetails(
+                context.HttpContext,
+                StatusCodes.Status429TooManyRequests,
+                "Too many requests",
+                detail: $"Too many requests. Please try after {retryAfter.TotalSeconds} seconds."
+            );
+
+            await context.HttpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken: token);
+        }
+        
+    };
+    options.AddPolicy("per-user", httpContext =>
+    {
+        string? userId = httpContext.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+
+        if(!string.IsNullOrEmpty(userId))
+        {
+            return RateLimitPartition.GetTokenBucketLimiter(
+                userId, 
+                _ => new TokenBucketRateLimiterOptions
+                {
+                    TokenLimit = 5,
+                    TokensPerPeriod = 2,
+                    ReplenishmentPeriod = TimeSpan.FromMinutes(1)
+                });
+        }
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            "anonymous",
+             _ => new FixedWindowRateLimiterOptions
+             {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1)
+             });
+    });
+});
+
 var app = builder.Build();
 
 if(app.Environment.IsDevelopment())
@@ -138,6 +192,8 @@ app.UseCheckIsUserBanned();
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.UseRateLimiter();
 
 app.Run();
 
