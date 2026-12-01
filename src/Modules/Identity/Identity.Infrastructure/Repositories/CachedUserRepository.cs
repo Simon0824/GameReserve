@@ -3,6 +3,7 @@ using Identity.Domain.Entities;
 using Identity.Domain.Interfaces;
 using Identity.Domain.UserAggregate;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 
 namespace Identity.Infrastructure.Repositories;
@@ -116,13 +117,17 @@ public class CachedUserRepository(IDistributedCache cache, IUserRepository decor
         var cachedUsers = await cache.GetStringAsync(_cachedUsers, cancellationToken);
 
         IQueryable<User> users;
+
         if(string.IsNullOrEmpty(cachedUsers))
         {
             users = await decorated.GetUsers(cancellationToken);
+
             if(users == null)
                 return users!;
 
-            await cache.SetStringAsync(_cachedUsers, JsonSerializer.Serialize(users), UsersTtl, cancellationToken);
+            var usersList = await users.ToListAsync(cancellationToken);
+
+            await cache.SetStringAsync(_cachedUsers, JsonSerializer.Serialize(usersList), UsersTtl, cancellationToken);
 
             return users;
         }
@@ -130,13 +135,16 @@ public class CachedUserRepository(IDistributedCache cache, IUserRepository decor
         var deserializedUsers = JsonSerializer.Deserialize<List<User>>(cachedUsers);
 
         users = deserializedUsers!.AsQueryable();
+        
         return users;
     }
     public async Task<IdentityResult> DeleteUser(User user)
     {
         var deleteSuccess = await decorated.DeleteUser(user);
+
         if(deleteSuccess.Succeeded)
                 await InvalidateUserAsync(user);
+
         return deleteSuccess;
     }
 
@@ -150,9 +158,11 @@ public class CachedUserRepository(IDistributedCache cache, IUserRepository decor
         var cachedToken = await cache.GetStringAsync(RefreshTokenKey(refreshToken), cancellationToken);
 
         RefreshToken? token;
+
         if(string.IsNullOrEmpty(cachedToken))
         {
             token = await decorated.FindRefreshToken(refreshToken, cancellationToken);
+
             if(token == null)
             {
                 return token;

@@ -74,7 +74,7 @@ public class CachedReservationRepository(
             if(reservationProfiles == null)
                 return reservationProfiles!;
 
-            var cachedDtos = reservationProfiles.Select(profile => new CachedReservationProfileDto(
+            var cachedDtos = await reservationProfiles.Select(profile => new CachedReservationProfileDto(
                 profile!.Id.Value,
                 profile.UserId.Value,
                 profile.Reservations.Select(reservation =>
@@ -88,7 +88,7 @@ public class CachedReservationRepository(
                         )
                     ).ToList()
                 )
-            );
+            ).ToListAsync();
 
             await cache.SetStringAsync(
                     _cachedReservationsProfiles,
@@ -99,14 +99,15 @@ public class CachedReservationRepository(
             return reservationProfiles;
         }
 
-        var deserializedProfiles = JsonSerializer.Deserialize<IQueryable<CachedReservationProfileDto>>(cachedProfiles)!;
+        var deserializedProfiles = JsonSerializer.Deserialize<List<CachedReservationProfileDto>>(cachedProfiles)!;
+
         reservationProfiles =  deserializedProfiles
             .Select(profile =>
                     ReservationProfile.Rehydrate(
                         new ReservationProfileId(profile.Id),
                         new UserId(profile.UserId),
                         profile.Reservations.Select(ToDomain))
-                        );
+                        ).AsQueryable();
 
         return reservationProfiles;
     }

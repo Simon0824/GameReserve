@@ -36,7 +36,9 @@ public class CachedGameRepository(IDistributedCache cache, IGameRepository decor
     public async Task DeleteGameAsync(GameId gameId, CancellationToken cancellationToken)
     {
         var game = await decorated.FindGameById(gameId,cancellationToken);
+
         await decorated.DeleteGameAsync(gameId, cancellationToken);
+
         await InvalidateGames(game!);
     }
 
@@ -45,6 +47,7 @@ public class CachedGameRepository(IDistributedCache cache, IGameRepository decor
         var cachedGame = await cache.GetStringAsync(GamesByTitleKey(title), cancellationToken);
 
         Game? game;
+        
         if(string.IsNullOrEmpty(cachedGame))
         {
             game = await decorated.FindGame(title, cancellationToken);
