@@ -2,6 +2,7 @@ using FluentAssertions;
 using Identity.Application.DTOs;
 using Identity.Domain.Interfaces;
 using Identity.Domain.UserAggregate;
+using MediatR;
 using Microsoft.AspNetCore.Identity;
 using NSubstitute;
 using SharedKernel.Domain.Abstractions;
@@ -22,11 +23,14 @@ public class IdentityDeleteUserCommand
 
     private readonly DeleteUserCommandHandler _handler;
     private readonly IUserRepository _userRepo;
+    private readonly IPublisher _publisher;
 
     public IdentityDeleteUserCommand()
     {
         _userRepo = Substitute.For<IUserRepository>();
-        _handler = new(_userRepo);
+        _publisher = Substitute.For<IPublisher>();
+
+        _handler = new(_userRepo, _publisher);
     }
 
     [Fact]
