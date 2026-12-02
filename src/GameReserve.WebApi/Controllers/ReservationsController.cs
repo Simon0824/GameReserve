@@ -5,6 +5,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Reservations.Application.Commands;
 using Reservations.Application.DTOs;
 using Reservations.Application.Queries;
@@ -16,6 +17,7 @@ namespace GameReserve.WebApi.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
+[EnableRateLimiting("per-user")]
 public class ReservationsController(ISender sender) : ControllerBase
 {
     [HttpPost]

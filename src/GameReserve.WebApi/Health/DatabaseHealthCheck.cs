@@ -4,7 +4,7 @@ using Npgsql;
 
 
 namespace GameReserve.WebApi.Health;
-public class DatabaseHealthCheck(NpgsqlDataSource dataSource) : IHealthCheck
+public class DatabaseHealthCheck(NpgsqlDataSource dataSource)
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {

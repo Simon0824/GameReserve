@@ -21,7 +21,7 @@ public class User : Entity
             UserName = email
         };
 
-        user.Raise(new UserCreatedDomainEvent(Guid.NewGuid(), Guid.Parse(user.Id)));
+        user.Raise(new UserCreatedDomainEvent(Guid.CreateVersion7(), Guid.Parse(user.Id)));
 
         return user;
     }
@@ -33,5 +33,15 @@ public class User : Entity
 
         Status = UserStatus.Banned;
         return Result.Success;
+    }
+
+    public void DeleteUser()
+    {
+        Raise(new UserDeletedDomainEvent(Guid.CreateVersion7(), Guid.Parse(Id)));
+    }
+
+    public void WriteEvents()
+    {
+        Console.Write(string.Join(" ", DomainEvents.Select(e => e.GetType().Name)));
     }
 }

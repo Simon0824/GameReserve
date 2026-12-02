@@ -3837,7 +3837,7 @@
             },
             "Npgsql": {
               "target": "Package",
-              "version": "[11.0.0, )"
+              "version": "[10.0.3, )"
             }
           },
           "imports": [
@@ -4554,7 +4554,7 @@
             },
             "Npgsql": {
               "target": "Package",
-              "version": "[11.0.0, )"
+              "version": "[10.0.3, )"
             },
             "Npgsql.EntityFrameworkCore.PostgreSQL": {
               "target": "Package",
@@ -4922,7 +4922,7 @@
             },
             "Npgsql": {
               "target": "Package",
-              "version": "[11.0.0, )"
+              "version": "[10.0.3, )"
             }
           },
           "imports": [

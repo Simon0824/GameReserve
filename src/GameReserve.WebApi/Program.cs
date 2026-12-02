@@ -85,7 +85,7 @@ builder.Services.AddProblemDetails(configuration =>
     };
 });
 
-builder.Services.AddNpgsqlDataSource(builder.Configuration.GetConnectionString("Default")!);
+
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddScoped(typeof(OutboxProcessor<>));
@@ -101,7 +101,6 @@ builder.Services.AddHostedService<InboxBackgroundService>();
 builder.Services.AddHostedService<SetExchangeRate>();
 
 builder.Services.AddHealthChecks()
-            .AddCheck<DatabaseHealthCheck>("custom-healthcheck", HealthStatus.Unhealthy)
             .AddNpgSql(builder.Configuration.GetConnectionString("Default")!)
             .AddRedis(builder.Configuration.GetConnectionString("Redis")!)
             .AddDbContextCheck<IdentityContext>()
@@ -117,19 +116,19 @@ builder.Services.AddRateLimiter(options =>
     {
         if(context.Lease.TryGetMetadata(MetadataName.RetryAfter, out TimeSpan retryAfter))
         {
-            context.HttpContext.Response.Headers.RetryAfter = $"{retryAfter.TotalSeconds}";
+            context.HttpContext.Response.Headers.RetryAfter = $"{TimeSpan.FromSeconds(retryAfter.TotalSeconds)}";
 
             ProblemDetailsFactory problemDetailsFactory = context.HttpContext.RequestServices.GetRequiredService<ProblemDetailsFactory>();
+
             ProblemDetails problemDetails = problemDetailsFactory.CreateProblemDetails(
                 context.HttpContext,
                 StatusCodes.Status429TooManyRequests,
                 "Too many requests",
-                detail: $"Too many requests. Please try after {retryAfter.TotalSeconds} seconds."
+                detail: $"Too many requests. Please try again after {retryAfter.TotalSeconds} seconds."
             );
 
             await context.HttpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken: token);
         }
-        
     };
     options.AddPolicy("per-user", httpContext =>
     {
