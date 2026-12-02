@@ -215,6 +215,12 @@ public class CachedReservationRepository(
     public async Task<bool> CheckReservationDates(Guid gameId, DateTimeOffset startDate, DateTimeOffset endDate, CancellationToken cancellationToken)
         => await decorated.CheckReservationDates(gameId, startDate, endDate, cancellationToken);
 
+    public async Task DeleteReservationProfile(UserId userId, CancellationToken cancellationToken)
+    {
+        await decorated.DeleteReservationProfile(userId, cancellationToken);
+        await cache.RemoveAsync(_cachedReservationsProfiles, cancellationToken);
+    }
+
     public void CreateReservation(Reservation reservation)
     {
         decorated.CreateReservation(reservation);

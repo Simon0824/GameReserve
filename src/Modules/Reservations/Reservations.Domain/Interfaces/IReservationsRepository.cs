@@ -12,5 +12,6 @@ public interface IReservationsRepository
     Task<ReservationProfile?> GetReservationProfileByUserId(UserId userId, CancellationToken cancellationToken);
     Task<bool> CheckReservationDates(Guid gameId, DateTimeOffset startDate, DateTimeOffset endDate, CancellationToken cancellationToken);
     bool IsOverlapConstraint(DbUpdateException ex);
+    Task DeleteReservationProfile(UserId userId, CancellationToken cancellationToken);
     void CreateReservation(Reservation reservation);
 }

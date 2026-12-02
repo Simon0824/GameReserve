@@ -51,6 +51,10 @@ public class ReservationsRepository(ReservationsContext context) : IReservations
                                                               );
     }
 
+    public async Task DeleteReservationProfile(UserId userId, CancellationToken cancellationToken)
+                => await context.ReservationProfiles.Where(r => r.UserId == userId)
+                                                    .ExecuteDeleteAsync(cancellationToken);
+
     public void CreateReservation(Reservation reservation) => context.Reservations.Add(reservation);
 
     public bool IsOverlapConstraint(DbUpdateException ex)

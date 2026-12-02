@@ -60,6 +60,7 @@ builder.Services.AddMassTransit(busConfiguration =>
     busConfiguration.SetKebabCaseEndpointNameFormatter();
 
     busConfiguration.AddConsumer<ReservationsInboxConsumer<UserCreatedIntegrationEvent>>();
+    busConfiguration.AddConsumer<ReservationsInboxConsumer<UserDeletedIntegrationEvent>>();
     busConfiguration.AddConsumer<ReservationsInboxConsumer<PaymentConfirmedIntegrationEvent>>();
     busConfiguration.AddConsumer<ReservationsInboxConsumer<PaymentFailedIntegrationEvent>>();
 
