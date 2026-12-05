@@ -45,6 +45,24 @@ public class ReservationsController(ISender sender) : ControllerBase
         );
     }
 
+    [HttpGet("reservation-profiles/me")]
+    public async Task<IResult> GetReservationProfileByUser()
+    {
+        var userId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+
+        if(userId is null)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var resultDTO = await sender.Send(new GetReservationProfileByUserQuery(Guid.Parse(userId)));
+
+        return resultDTO.Match<Results<Ok<GetReservationProfileByIdResultDTO>, ProblemHttpResult>>(
+            onSuccess: profile => TypedResults.Ok(profile),
+            onFailure: error => error.ToProblem()
+        );
+    }
+
     [HttpGet("reservation-profiles/{id:guid}")]
     [Authorize(Roles = UserRoles.Admin)]
     public async Task<IResult> GetReservationProfileById(Guid id)

@@ -21,7 +21,7 @@ public class GetReservationProfileByIdQueryHandler(IReservationsRepository reser
         return new GetReservationProfileByIdResultDTO(
             profile.Id.Value,
             profile.UserId.Value,
-            profile.Reservations
+            profile.Reservations.Select(r => new GetReservationDTO(r.Id.Value, r.GameId, r.StartDate, r.EndDate, r.Status)).ToList()
         );
     }
 }
