@@ -32,12 +32,16 @@ public class ReservationsRepository(ReservationsContext context) : IReservations
                             .FirstOrDefaultAsync(p => p.Id == reservationProfileId, cancellationToken);
     }
 
-    public async Task<ReservationProfile?> GetReservationProfileByUserId(UserId userId, CancellationToken cancellationToken)
-    {
-        return await context.ReservationProfiles
-                            .Include(p => p.Reservations)
-                            .FirstOrDefaultAsync(p => p.UserId == userId, cancellationToken);
-    }
+    public async Task<ReservationProfile?> GetReservationProfileByUserIdTracked(UserId userId, CancellationToken cancellationToken)
+                                                        => await context.ReservationProfiles
+                                                                            .Include(p => p.Reservations)
+                                                                            .FirstOrDefaultAsync(p => p.UserId == userId, cancellationToken);
+
+    public async Task<ReservationProfile?> GetReservationProfileByUserIdCached(UserId userId, CancellationToken cancellationToken)
+                                                        => await context.ReservationProfiles
+                                                                            .Include(p => p.Reservations)
+                                                                            .AsNoTracking()
+                                                                            .FirstOrDefaultAsync(p => p.UserId == userId, cancellationToken);
 
     public async Task<bool> CheckReservationDates(Guid gameId, DateTimeOffset startDate, DateTimeOffset endDate, CancellationToken cancellationToken)
     {

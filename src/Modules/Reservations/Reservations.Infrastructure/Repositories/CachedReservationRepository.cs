@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Npgsql;
+using Reservations.Application.DTOs;
 using Reservations.Domain.Aggregates;
 using Reservations.Domain.Enums;
 using Reservations.Domain.Interfaces;
@@ -15,8 +16,14 @@ public class CachedReservationRepository(
                     IReservationsRepository decorated) : IReservationsRepository
 {
     private const string _cachedReservationsProfiles = "reservationProfiles:all";
+    private static string ReservationProfielByUserIdKey(string userId) => $"reservationProfile:{userId}";
     private static string ReservationProfileByIdKey(string id) => $"reservationProfile:{id}";
     private static string ReservationByIdKey(string id) => $"reservation:{id}";
+
+    DistributedCacheEntryOptions ProfileByUserIdTtl = new()
+    {
+        AbsoluteExpirationRelativeToNow  = TimeSpan.FromMinutes(1)
+    };
 
     DistributedCacheEntryOptions AllProfilesTtl = new()
     {
@@ -209,8 +216,56 @@ public class CachedReservationRepository(
         return reservationProfile;
     }
 
-    public async Task<ReservationProfile?> GetReservationProfileByUserId(UserId userId, CancellationToken cancellationToken)
-                        => await decorated.GetReservationProfileByUserId(userId, cancellationToken);
+    public async Task<ReservationProfile?> GetReservationProfileByUserIdTracked(UserId userId, CancellationToken cancellationToken)
+                        => await decorated.GetReservationProfileByUserIdTracked(userId, cancellationToken);
+
+    public async Task<ReservationProfile?> GetReservationProfileByUserIdCached(UserId userId, CancellationToken cancellationToken)
+    {
+        var cachedProfileByUserId = await cache.GetStringAsync(ReservationProfielByUserIdKey(userId.Value.ToString()), cancellationToken);
+
+        ReservationProfile? profile;
+
+        if(string.IsNullOrEmpty(cachedProfileByUserId))
+        {
+            profile = await decorated.GetReservationProfileByUserIdCached(userId, cancellationToken);
+
+            if(profile == null)
+            {
+                return profile;
+            }
+
+            var cachedProfile = new CachedReservationProfileDto(
+                profile.Id.Value, 
+                profile.UserId.Value,
+                profile.Reservations.Select(r => new CachedReservationDto(
+                        r.Id.Value, 
+                        r.ReservationProfileId.Value, 
+                        r.GameId, 
+                        r.StartDate, 
+                        r.EndDate,
+                        r.Status.ToString())
+                        ).ToList()
+                    );
+
+            await cache.SetStringAsync(ReservationProfielByUserIdKey(
+                            userId.Value.ToString()), 
+                            JsonSerializer.Serialize(cachedProfile), 
+                            ProfileByUserIdTtl,
+                            cancellationToken);
+
+            return profile;
+        }
+
+        var deserializedProfile = JsonSerializer.Deserialize<CachedReservationProfileDto>(cachedProfileByUserId);
+
+        var result = ReservationProfile.Rehydrate(
+            new ReservationProfileId(deserializedProfile!.Id),
+            new UserId(deserializedProfile.UserId),
+            deserializedProfile.Reservations.Select(ToDomain).ToList()
+        );
+
+        return result;
+    }
 
     public async Task<bool> CheckReservationDates(Guid gameId, DateTimeOffset startDate, DateTimeOffset endDate, CancellationToken cancellationToken)
         => await decorated.CheckReservationDates(gameId, startDate, endDate, cancellationToken);

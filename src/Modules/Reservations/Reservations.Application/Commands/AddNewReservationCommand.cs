@@ -26,7 +26,7 @@ public class AddNewReservationCommandHandler(IReservationsRepository reservation
         if(game is null)
             return ReservationErrors.GameIdNotFoundInDB;
 
-        var profile = await reservationsRepository.GetReservationProfileByUserId(request.UserId, cancellationToken);
+        var profile = await reservationsRepository.GetReservationProfileByUserIdTracked(request.UserId, cancellationToken);
 
         if(profile is null)
             return ReservationErrors.ReservationProfileNotFoundByUserId;
