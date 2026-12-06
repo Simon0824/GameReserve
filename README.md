@@ -11,6 +11,15 @@ The system goes beyond basic CRUD operations by implementing reservation workflo
 
 ## Architecture diagrams
 
+**High-Level Architecture**
+
+GameReserve is built as a Modular Monolith, consisting of four business modules: Games, Identity, Reservations and Payments. The application uses PostgreSQL for persistence, Redis for caching and RabbitMQ for asynchronous communication between modules.
+
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/Simon0824/GameReserve/blob/main/assets/Screenshots/HighLevelArchitecture.png" width="700" />
+</p>
+
 **Stripe Payment Processing Flow**
 
 End-to-end payment workflow, including asynchronous communication between modules, RabbitMQ messaging, Inbox processing, Stripe integration and webhook-based payment confirmation.
