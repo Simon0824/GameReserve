@@ -1,3 +1,4 @@
+
 # GameReserve
 
 **GameReserve is an advanced .NET 10 backend application for managing a game catalogue, user accounts, reservations and payments.**
@@ -6,7 +7,7 @@ Built using a **Modular Monolith architecture**, the project focuses on Domain-D
 
 The system goes beyond basic CRUD operations by implementing reservation workflows, payment processing, transactional messaging patterns and distributed caching.
 
-
+---
 
 ## Running the application
 
@@ -30,12 +31,13 @@ docker compose up --build
 ```
 
 Docker Compose starts:
+
 - GameReserve Web API
 - PostgreSQL
 - Redis
 - RabbitMQ
 
-
+---
 
 ## Fake Payment Gateway
 
@@ -53,7 +55,7 @@ The Fake Payment Gateway uses an internal payment processor to simulate payment 
 
 This makes it possible to test the complete reservation lifecycle without external payment dependencies.
 
-
+---
 
 ## Stripe Integration
 
@@ -69,13 +71,11 @@ STRIPE_APIKEY=sk_test_your_key
 WEBHOOK_KEY=whsec_your_webhook_secret
 ```
 
-
 3. Change the payment provider in `compose.yaml`:
 
 ```yaml
 Payment__Provider: Stripe
 ```
-
 
 4. Configure Stripe to send webhook events to:
 
@@ -83,27 +83,24 @@ Payment__Provider: Stripe
 http://localhost:5110/webhook/stripe
 ```
 
-
 For local development, Stripe CLI can forward webhook events:
 
 ```bash
 stripe listen --forward-to localhost:5110/webhook/stripe
 ```
 
-
+---
 
 ## Currency Conversion – National Bank of Poland (NBP) API
 
 The application integrates with the public **National Bank of Poland (NBP) Web API** to retrieve foreign exchange rates and convert payment amounts between currencies.
-
 
 - Uses the NBP Table A API to retrieve average exchange rates.
 - Fetches rates for a selected currency using its ISO 4217 currency code.
 - Requests exchange-rate data in JSON format over HTTPS.
 - Uses the retrieved rate to calculate the converted payment amount in PLN.
 
-
-Example API endpoint:
+**Example API endpoint:**
 
 `https://api.nbp.pl/api/exchangerates/rates/a/usd/?format=json`
 
@@ -111,13 +108,15 @@ This integration demonstrates communication with an external public REST API, ha
 
 API documentation: [NBP Web API](https://api.nbp.pl/en.html)
 
-
+---
 
 ## Current Status
 
 **Current stage: Advanced development / hardening.**
 
-The main application architecture and business workflows have been implemented. Current development focuses on improving reliability, observability and test coverage.
+The main application architecture and business workflows have been implemented.
+
+Current development focuses on improving reliability, observability and test coverage.
 
 ### Implemented
 
