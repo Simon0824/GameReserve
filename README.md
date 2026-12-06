@@ -6,44 +6,116 @@ Built using a **Modular Monolith architecture**, the project focuses on Domain-D
 
 The system goes beyond basic CRUD operations by implementing reservation workflows, payment processing, transactional messaging patterns and distributed caching.
 
+## Running the application
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/Simon0824/GameReserve.git
+cd GameReserve
+```
+
+2. Create your environment configuration:
+
+```bash
+cp .env.example .env
+```
+
+3. Start the application:
+
+```bash
+docker compose up --build
+```
+
+Docker Compose starts:
+- GameReserve Web API
+- PostgreSQL
+- Redis
+- RabbitMQ
+
+
+## Fake Payment Gateway
+
+The default development configuration uses:
+
+```json
+{
+  "Payment": {
+    "Provider": "Fake"
+  }
+}
+```
+
+The Fake Payment Gateway uses an internal payment processor to simulate payment processing.
+
+This makes it possible to test the complete reservation lifecycle without external payment dependencies.
+
+## Stripe Integration
+
+The application also supports Stripe through the official Stripe .NET SDK.
+
+To enable Stripe:
+
+1. Create a Stripe account and obtain your test API key.
+2. Configure the following environment variables:
+
+```env
+STRIPE_APIKEY=sk_test_your_key
+WEBHOOK_KEY=whsec_your_webhook_secret
+```
+
+3. Change the payment provider in `compose.yaml`:
+
+```yaml
+Payment__Provider: Stripe
+```
+
+4. Configure Stripe to send webhook events to:
+
+```text
+http://localhost:5110/webhook/stripe
+```
+
+For local development, Stripe CLI can forward webhook events:
+
+```bash
+stripe listen --forward-to localhost:5110/webhook/stripe
+```
+
 ## Current Status
 
 **Current stage: Advanced development / hardening.**
 
 The main application architecture and business workflows have been implemented. Current development focuses on improving reliability, observability and test coverage.
 
-## Planned Modules
+### Implemented
 
-- [x] Identity
-- [x] Games
-- [x] Reservations
-- [x] Payments
+- [x] Modular Monolith architecture
+- [x] Four independent business modules
+- [x] Rich Domain Model and DDD
+- [x] CQRS and MediatR pipeline behaviors
+- [x] FluentValidation integration
+- [x] JWT authentication and refresh tokens
+- [x] User banning and token revocation
+- [x] Redis distributed caching
+- [x] Reservation and payment workflows
+- [x] Fake Payment Gateway
+- [x] Stripe integration and webhooks
+- [x] RabbitMQ integration
+- [x] Transactional Outbox and Inbox patterns
+- [x] Background message processing and retention
+- [x] PostgreSQL concurrency protection
+- [x] Pagination
+- [x] Rate limiting
+- [x] Health checks
+- [x] Docker Compose
+- [x] GitHub Actions CI
+- [x] Unit and integration test projects
 
-## Planned Architecture
+### Planned
 
-- [x] Modular Monolith
-- [x] Clean Architecture
-- [x] Domain-Driven Design
-- [x] CQRS
-- [x] MediatR
-- [x] Result Pattern
-- [x] Domain Events
-- [x] Module Public APIs
-- [x] Shared Kernel
-
-## Planned Infrastructure
-
-- [x] PostgreSQL
-- [x] Redis
-- [x] RabbitMQ
-- [x] MassTransit
-- [x] Docker
-- [x] Transactional Outbox
-- [x] Inbox Pattern
-
-## Testing
-
-- [x] Unit Tests
-- [x] Integration Tests
-- [x] Testcontainers
-- [ ] Messaging Tests
+- [ ] Dead Letter Queue (DLQ) handling
+- [ ] Additional messaging and failure-scenario tests
+- [ ] Structured logging with Serilog
+- [ ] Distributed tracing and metrics with OpenTelemetry
+- [ ] Expanded monitoring and observability
