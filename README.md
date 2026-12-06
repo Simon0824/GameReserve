@@ -82,6 +82,24 @@ For local development, Stripe CLI can forward webhook events:
 stripe listen --forward-to localhost:5110/webhook/stripe
 ```
 
+## Currency Conversion – National Bank of Poland (NBP) API
+
+The application integrates with the public **National Bank of Poland (NBP) Web API** to retrieve foreign exchange rates and convert payment amounts between currencies.
+
+- Uses the NBP Table A API to retrieve average exchange rates.
+- Fetches rates for a selected currency using its ISO 4217 currency code.
+- Requests exchange-rate data in JSON format over HTTPS.
+- Uses the retrieved rate to calculate the converted payment amount in PLN.
+
+Example API endpoint:
+
+`https://api.nbp.pl/api/exchangerates/rates/a/usd/?format=json`
+
+This integration demonstrates communication with an external public REST API, handling JSON responses, and incorporating third-party exchange-rate data into the payment workflow.
+
+API documentation: [NBP Web API](https://api.nbp.pl/en.html)
+
+
 ## Current Status
 
 **Current stage: Advanced development / hardening.**
