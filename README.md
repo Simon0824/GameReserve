@@ -1,17 +1,16 @@
 # GameReserve
 
-A modular monolith backend for managing games, reservations, users, and payments.
+**GameReserve is an advanced .NET 10 backend application for managing a game catalogue, user accounts, reservations and payments.**
 
-GameReserve is a project built with modern .NET technologies and software engineering practices.
+Built using a **Modular Monolith architecture**, the project focuses on Domain-Driven Design, event-driven communication, reliable asynchronous processing and payment integration.
 
-The project is designed to explore modular architecture, domain-driven design, clean code, reliable communication, automated testing, and production-oriented backend development.
+The system goes beyond basic CRUD operations by implementing reservation workflows, payment processing, transactional messaging patterns and distributed caching.
 
 ## Current Status
 
-**Early development**
+**Current stage: Advanced development / hardening.**
 
-The project is currently being built from the ground up.  
-Architecture, modules, infrastructure, and features will be introduced incrementally.
+The main application architecture and business workflows have been implemented. Current development focuses on improving reliability, observability and test coverage.
 
 ## Planned Modules
 
