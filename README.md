@@ -9,6 +9,27 @@ The system goes beyond basic CRUD operations by implementing reservation workflo
 
 ---
 
+## Architecture diagrams
+
+**Stripe Payment Processing Flow**
+
+End-to-end payment workflow, including asynchronous communication between modules, RabbitMQ messaging, Inbox processing, Stripe integration and webhook-based payment confirmation.
+
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/Simon0824/GameReserve/blob/main/assets/Screenshots/StripePaymentFlow.png" width="700" />
+</p>
+
+**Transactional Outbox Pattern**
+
+Domain events are persisted alongside business data within a single database transaction and subsequently published to RabbitMQ by a background processor.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/GameReserve/blob/main/assets/Screenshots/OutboxPattern.png" width="700" />
+</p>
+
+---
+
 ## Running the application
 
 1. Clone the repository:
