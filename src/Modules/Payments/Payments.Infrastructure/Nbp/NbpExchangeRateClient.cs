@@ -19,10 +19,9 @@ public class NbpExchangeRateClient(IDistributedCache cache,
         {
             if(currency != PaymentCurrency.none.ToString())
             {
-                var response = await client.GetAsync($"api/exchangerates/rates/a/{currency}/?format=json", cancellationToken);
-                
-                response.EnsureSuccessStatusCode();
+                var response = await client.GetAsync($"api/exchangerates/rates/a/{currency}/last/?format=json", cancellationToken);
 
+                response.EnsureSuccessStatusCode();
 
                 var json = await response.Content.ReadFromJsonAsync<NbpExchangeResponseDTO>();
 

@@ -1,21 +1,24 @@
 using System.Text.Json;
+using Dapper;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using SharedKernel.Domain.Abstractions;
 
 namespace GameReserve.WebApi.Outbox;
-public class OutboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider) where TContext : DbContext
+public class OutboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider, NpgsqlDataSource dataSource) where TContext : DbContext
 {
     private const int BatchSize = 10;
     public async Task ExecuteEventProcessingAsync(CancellationToken cancellationToken)
     {
+        using NpgsqlConnection connection = dataSource.OpenConnection();
         var messages = await context.Set<OutboxMessage>()
                                 .Where(m => m.ProcessedOnTime == null)
                                 .OrderBy(m => m.OccuredOnTime)
                                 .Take(BatchSize)
                                 .ToListAsync();
 
-        if(messages.Count() == 0)
+        if(!messages.Any())
         {
             return;
         }
