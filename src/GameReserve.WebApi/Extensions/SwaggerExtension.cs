@@ -10,8 +10,7 @@ public static class SwaggerExtension
         {
             options.SwaggerDoc("v1", new OpenApiInfo
             {
-                Title = "GameReserve",
-                Version ="v1"
+                Title = "GameReserv"
             });
 
 
