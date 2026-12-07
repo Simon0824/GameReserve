@@ -17,7 +17,7 @@ GameReserve is built as a Modular Monolith, consisting of four business modules:
 
 
 <p align="center">
-<img src="assets/Diagrams/HighLevelArchitecture.png" height="900"/>
+<img src="assets/Diagrams/HighLevelArchitecture.png"/>
 </p>
 
 **Stripe Payment Processing Flow**
@@ -26,7 +26,7 @@ End-to-end payment workflow, including asynchronous communication between module
 
 
 <p align="center">
-<img src="assets/Diagrams/StripePaymentFlow.png" height="900"/>
+<img src="assets/Diagrams/StripePaymentFlow.png"/>
 </p>
 
 **Transactional Outbox Pattern**
@@ -34,7 +34,7 @@ End-to-end payment workflow, including asynchronous communication between module
 Domain events are persisted alongside business data within a single database transaction and subsequently published to RabbitMQ by a background processor.
 
 <p align="center">
-<img src="assets/Diagrams/OutboxPattern.png"  height="900"/>
+<img src="assets/Diagrams/OutboxPattern.png"/>
 </p>
 
 ---
