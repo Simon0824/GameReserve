@@ -12,7 +12,7 @@ public class OutboxProcessor<TContext>(TContext context, IServiceProvider servic
     private const int BatchSize = 10;
     public async Task ExecuteEventProcessingAsync(CancellationToken cancellationToken)
     {
-        IEnumerable<OutboxMessage> messages;
+        IEnumerable<OutboxMessage> outboxMessages;
 
         var entityType = context.Model.FindEntityType(typeof(OutboxMessage)) 
                                             ?? throw new InvalidOperationException("OutboxMessage entity not found");
@@ -48,10 +48,13 @@ public class OutboxProcessor<TContext>(TContext context, IServiceProvider servic
                 sql, 
                 new {BatchSize, Now = now, WorkerId = workerId, LockedUntil = lockedUntil});
             
-            messages = result.ToList();
+            outboxMessages = result.ToList();
         }
 
-        foreach(var message in messages)
+        if(!outboxMessages.Any())
+            return;
+
+        foreach(var message in outboxMessages)
         {
             try
             {

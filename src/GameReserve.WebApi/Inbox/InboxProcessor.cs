@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using Dapper;
+using GameReserve.WebApi.Extensions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -22,24 +23,33 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
         var tableName = entityType.GetTableName()
                                         ?? throw new InvalidOperationException("InboxMessages table not found");
 
-        await using (var connection = await dataSource.OpenConnectionAsync(cancellationToken))
-        await using (var transaction = await connection.BeginTransactionAsync(cancellationToken))
-        {
-            inboxMessages = await connection.QueryAsync<InboxMessage>(
-                    $"""
-                    SELECT *
-                    FROM "{schema}"."{tableName}"
-                    WHERE "ProcessedOnTime" IS NULL
-                    ORDER BY "OccuredOnTime"
-                    LIMIT @BatchSize
-                    FOR UPDATE SKIP LOCKED
-                    """,
-                    new { BatchSize },
-                    transaction: transaction
-            );
+        var now = DateTime.UtcNow;
+        var lockedUntil = now.AddMinutes(5);
+        var workerId = new WorkersId().WorkerId;
 
-            await transaction.CommitAsync(cancellationToken);
-        }
+        await using (var connection = await dataSource.OpenConnectionAsync(cancellationToken))
+        {
+            var sql = $"""
+                      WITH locked_batch AS(
+                      SELECT "Id" FROM "{schema}"."{tableName}"
+                      WHERE "ProcessedOnTime" IS NULL AND ("LockedUntil" IS NULL OR "LockedUntil" < @now)
+                      ORDER BY "OccuredOnTime"
+                      LIMIT @BatchSize)
+                      UPDATE "{schema}"."{tableName}" target
+                      SET "LockedUntil" = @LockedUntil,
+                          "LockedBy" = @WorkerId
+                      FROM locked_batch
+                      WHERE target."Id" = locked_batch."Id"
+                      RETURNING target.*;
+                    """;
+            
+            var result = await connection.QueryAsync<InboxMessage>(
+                sql,
+                new {BatchSize, Now = now, WorkerId = workerId, LockedUntil = lockedUntil}
+            );
+            
+            inboxMessages = result.ToList();
+        };
 
         if(inboxMessages is null)
             return;
