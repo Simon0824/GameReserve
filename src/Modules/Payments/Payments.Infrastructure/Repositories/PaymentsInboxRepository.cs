@@ -11,11 +11,10 @@ public class PaymentsInboxRepository(PaymentsContext context) : IPaymentsInboxRe
     {
         var serializedJson = JsonSerializer.Serialize(message);
 
-        JsonDocument jsonDocument = JsonDocument.Parse(serializedJson);
         var inboxMessage = new InboxMessage(
             messageId,
             message.GetType().AssemblyQualifiedName!,
-            jsonDocument,
+            serializedJson,
             DateTime.UtcNow
         );
 

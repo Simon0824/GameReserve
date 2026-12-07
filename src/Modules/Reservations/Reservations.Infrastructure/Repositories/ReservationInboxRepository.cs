@@ -7,20 +7,20 @@ using SharedKernel.Domain.Abstractions;
 namespace Reservations.Infrastructure.Repositories;
 public class ReservationInboxRepository(ReservationsContext context) : IReservationsInboxRepository
 {
-    public async Task AddInboxMessage<T>(T message, Guid MessageId, CancellationToken cancellationToken) where T : notnull
+    public async Task AddInboxMessage<T>(T message, Guid messageId, CancellationToken cancellationToken) where T : notnull
     {
-        var jsonString = JsonSerializer.Serialize(message);
+        var serializedJson = JsonSerializer.Serialize(message);
 
-        JsonDocument serializedJson = JsonDocument.Parse(jsonString);
         var inboxMessage = new InboxMessage(
-            MessageId, 
+            messageId,
             message.GetType().AssemblyQualifiedName!,
             serializedJson,
-            DateTime.UtcNow);
+            DateTime.UtcNow
+        );
 
         context.InboxMessages.Add(inboxMessage);
 
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<bool> FindDuplicate(Guid inboxId)

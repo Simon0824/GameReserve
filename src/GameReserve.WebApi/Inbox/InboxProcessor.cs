@@ -1,19 +1,45 @@
+using System.Reflection;
 using System.Text.Json;
+using Dapper;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using SharedKernel.Domain.Abstractions;
 
 namespace GemeReserve.WebApi.Inbox;
-public class InboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider) where TContext : DbContext
+public class InboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider, NpgsqlDataSource dataSource) where TContext : DbContext
 {
     private const int BatchSize = 10;
     public async Task ExecuteAsync(CancellationToken cancellationToken)
     {
-        var inboxMessages = await context.Set<InboxMessage>()
-                                            .OrderBy(m => m.OccuredOnTime)
-                                            .Where(m => m.ProcessedOnTime == null)
-                                            .Take(BatchSize)
-                                            .ToListAsync();
+        IEnumerable<InboxMessage> inboxMessages;
+
+        var entityType = context.Model.FindEntityType(typeof(InboxMessage))
+                                                    ?? throw new InvalidOperationException("InboxMessage entity not found");
+
+        var schema = entityType.GetSchema();
+
+        var tableName = entityType.GetTableName()
+                                        ?? throw new InvalidOperationException("InboxMessages table not found");
+
+        await using (var connection = await dataSource.OpenConnectionAsync(cancellationToken))
+        await using (var transaction = await connection.BeginTransactionAsync(cancellationToken))
+        {
+            inboxMessages = await connection.QueryAsync<InboxMessage>(
+                    $"""
+                    SELECT *
+                    FROM "{schema}"."{tableName}"
+                    WHERE "ProcessedOnTime" IS NULL
+                    ORDER BY "OccuredOnTime"
+                    LIMIT @BatchSize
+                    FOR UPDATE SKIP LOCKED
+                    """,
+                    new { BatchSize },
+                    transaction: transaction
+            );
+
+            await transaction.CommitAsync(cancellationToken);
+        }
 
         if(inboxMessages is null)
             return;
@@ -35,9 +61,12 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
                     await scopedPublish.Publish(deseralizedMessage, cancellationToken);
                 }
 
-                inboxMessage.ProcessedOnTime = DateTime.UtcNow;
-
-                inboxMessage.Error = null;
+                await context.Set<InboxMessage>()
+                                .Where(i => i.Id == inboxMessage.Id)
+                                .ExecuteUpdateAsync(i => i
+                                    .SetProperty(inbox => inbox.ProcessedOnTime, DateTime.UtcNow)
+                                    .SetProperty(inbox => inbox.Error, (string?)null), 
+                                    cancellationToken);
 
                 await context.SaveChangesAsync(cancellationToken);
             }

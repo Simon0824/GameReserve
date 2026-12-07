@@ -43,11 +43,6 @@ public class OutboxProcessor<TContext>(TContext context, IServiceProvider servic
 
         if (!messages.Any())
                 return;
-        /*var messages = await context.Set<OutboxMessage>()
-                                .Where(m => m.ProcessedOnTime == null)
-                                .OrderBy(m => m.OccuredOnTime)
-                                .Take(BatchSize)
-                                .ToListAsync();*/
 
         foreach(var message in messages)
         {
