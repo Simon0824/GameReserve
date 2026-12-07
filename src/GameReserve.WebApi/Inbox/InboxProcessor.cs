@@ -8,7 +8,7 @@ using Npgsql;
 using SharedKernel.Domain.Abstractions;
 
 namespace GemeReserve.WebApi.Inbox;
-public class InboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider, NpgsqlDataSource dataSource) where TContext : DbContext
+public class InboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider, NpgsqlDataSource dataSource, WorkersId workerId) where TContext : DbContext
 {
     private const int BatchSize = 10;
     public async Task ExecuteAsync(CancellationToken cancellationToken)
@@ -25,7 +25,6 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
 
         var now = DateTime.UtcNow;
         var lockedUntil = now.AddMinutes(5);
-        var workerId = new WorkersId().WorkerId;
 
         await using (var connection = await dataSource.OpenConnectionAsync(cancellationToken))
         {
@@ -34,7 +33,9 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
                       SELECT "Id" FROM "{schema}"."{tableName}"
                       WHERE "ProcessedOnTime" IS NULL AND ("LockedUntil" IS NULL OR "LockedUntil" < @now)
                       ORDER BY "OccuredOnTime"
-                      LIMIT @BatchSize)
+                      LIMIT @BatchSize
+                      FOR UPDATE SKIP LOCKED
+                      )
                       UPDATE "{schema}"."{tableName}" target
                       SET "LockedUntil" = @LockedUntil,
                           "LockedBy" = @WorkerId
@@ -47,7 +48,7 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
                 sql,
                 new {BatchSize, Now = now, WorkerId = workerId, LockedUntil = lockedUntil}
             );
-            
+
             inboxMessages = result.ToList();
         };
 

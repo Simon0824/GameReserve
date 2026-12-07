@@ -7,7 +7,7 @@ using Npgsql;
 using SharedKernel.Domain.Abstractions;
 
 namespace GameReserve.WebApi.Outbox;
-public class OutboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider, NpgsqlDataSource dataSource) where TContext : DbContext
+public class OutboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider, NpgsqlDataSource dataSource, WorkersId workerId) where TContext : DbContext
 {
     private const int BatchSize = 10;
     public async Task ExecuteEventProcessingAsync(CancellationToken cancellationToken)
@@ -24,7 +24,6 @@ public class OutboxProcessor<TContext>(TContext context, IServiceProvider servic
 
         var now = DateTime.UtcNow;
         var lockedUntil = now.AddMinutes(5);
-        var workerId = new WorkersId().WorkerId;
 
         await using (var connection = await dataSource.OpenConnectionAsync(cancellationToken))
         {
