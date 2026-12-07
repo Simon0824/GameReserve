@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Distributed;
@@ -12,6 +13,11 @@ public class NbpExchangeRateClient(IDistributedCache cache,
 {
     private static string CurrencyKey(string currency) => $"exchange{currency}";
 
+    DistributedCacheEntryOptions CurrencyTtl = new()
+    {
+        AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(7)
+    };
+
     public async Task SetExchange(CancellationToken cancellationToken)
     {
 
@@ -20,6 +26,15 @@ public class NbpExchangeRateClient(IDistributedCache cache,
             if(currency != PaymentCurrency.none.ToString())
             {
                 var response = await client.GetAsync($"api/exchangerates/rates/a/{currency}/last/?format=json", cancellationToken);
+
+                if(response.StatusCode == HttpStatusCode.NotFound)
+                {
+                    logger.LogWarning(
+                                "Exchange rate not found for currency {Currency}",
+                                currency);
+                                
+                    continue;
+                }
 
                 response.EnsureSuccessStatusCode();
 
@@ -32,7 +47,7 @@ public class NbpExchangeRateClient(IDistributedCache cache,
 
                 var exchangeRate = json!.rates.First().mid;
 
-                await cache.SetStringAsync(CurrencyKey(currency), exchangeRate.ToString(), cancellationToken);
+                await cache.SetStringAsync(CurrencyKey(currency), exchangeRate.ToString(), CurrencyTtl, cancellationToken);
             }
         }
     }
@@ -42,9 +57,9 @@ public class NbpExchangeRateClient(IDistributedCache cache,
 
         decimal.TryParse(exchange, out decimal exchangeParsed);
 
-        var conversion = Math.Round((amount*exchangeParsed), 2, MidpointRounding.AwayFromZero);
+        var conversion = Math.Round(amount * exchangeParsed, 2, MidpointRounding.AwayFromZero);
 
-        logger.LogInformation($"Amount after exchange to pln: {exchange}");
+        logger.LogInformation($"Amount after exchange to pln: {conversion}");
 
         return conversion;
     }
