@@ -13,7 +13,7 @@ public class ReservationsInboxConsumer<TMessage>(IReservationsInboxRepository re
         var isDuplicate = await reservationsInbox.FindDuplicate(messageId);
         if(isDuplicate)
         {
-            logger.LogWarning("This event is already in ReservationsInbox table", messageId);
+            logger.LogWarning("This event is already in ReservationsInbox table");
             return;
         }
         await reservationsInbox.AddInboxMessage(context.Message, messageId, context.CancellationToken);

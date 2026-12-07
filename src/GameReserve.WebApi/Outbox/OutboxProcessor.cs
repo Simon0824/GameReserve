@@ -11,17 +11,43 @@ public class OutboxProcessor<TContext>(TContext context, IServiceProvider servic
     private const int BatchSize = 10;
     public async Task ExecuteEventProcessingAsync(CancellationToken cancellationToken)
     {
-        using NpgsqlConnection connection = dataSource.OpenConnection();
-        var messages = await context.Set<OutboxMessage>()
+        IEnumerable<OutboxMessage> messages;
+
+        var entityType = context.Model.FindEntityType(typeof(OutboxMessage)) 
+                                            ?? throw new InvalidOperationException("OutboxMessage entity not found");
+;
+
+        var schema = entityType.GetSchema();
+
+        var tableName = entityType.GetTableName()
+                                    ?? throw new InvalidOperationException("OutboxMessages table not found");
+
+        await using (var connection = await dataSource.OpenConnectionAsync(cancellationToken))
+        await using (var transaction = await connection.BeginTransactionAsync(cancellationToken))
+        {
+            messages = await connection.QueryAsync<OutboxMessage>(
+                    $"""
+                    SELECT *
+                    FROM "{schema}"."{tableName}"
+                    WHERE "ProcessedOnTime" IS NULL
+                    ORDER BY "OccuredOnTime"
+                    LIMIT @BatchSize
+                    FOR UPDATE SKIP LOCKED
+                    """,
+                    new { BatchSize },
+                    transaction: transaction
+            );
+
+            await transaction.CommitAsync(cancellationToken);
+        }
+
+        if (!messages.Any())
+                return;
+        /*var messages = await context.Set<OutboxMessage>()
                                 .Where(m => m.ProcessedOnTime == null)
                                 .OrderBy(m => m.OccuredOnTime)
                                 .Take(BatchSize)
-                                .ToListAsync();
-
-        if(!messages.Any())
-        {
-            return;
-        }
+                                .ToListAsync();*/
 
         foreach(var message in messages)
         {
@@ -37,8 +63,12 @@ public class OutboxProcessor<TContext>(TContext context, IServiceProvider servic
                     await scopePublishEndpoint.Publish(deseralizedMessage, messageType, cancellationToken);                        
                 }
 
-                message.ProcessedOnTime = DateTime.UtcNow;
-                message.Error = null;
+                await context.Set<OutboxMessage>()
+                    .Where(m => m.Id == message.Id)
+                    .ExecuteUpdateAsync(m => m
+                        .SetProperty(m => m.ProcessedOnTime, DateTime.UtcNow)
+                        .SetProperty(m => m.Error, (string?)null),
+                        cancellationToken);
                 
                 await context.SaveChangesAsync();     
             }

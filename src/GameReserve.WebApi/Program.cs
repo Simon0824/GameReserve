@@ -86,6 +86,10 @@ builder.Services.AddProblemDetails(configuration =>
     };
 });
 
+builder.Services.AddNpgsqlDataSource(builder.Configuration.GetConnectionString("Default")!, dataSourceBuilder =>
+{
+    dataSourceBuilder.EnableDynamicJson();
+});
 
 builder.Services.AddEndpointsApiExplorer();
 

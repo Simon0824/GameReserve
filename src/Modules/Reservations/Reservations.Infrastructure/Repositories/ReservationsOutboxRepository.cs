@@ -8,15 +8,13 @@ public class ReservationsOutboxRepository(ReservationsContext context) : IReserv
 {
     public void InsertOutboxMessage<T>(T message) where T : notnull
     {
-        string JsonString = JsonSerializer.Serialize(message);
-
-        JsonDocument jsonDocument = JsonDocument.Parse(JsonString);
+        string jsonString = JsonSerializer.Serialize(message);
 
         var outboxMessage =  new OutboxMessage()
         {
             Id = Guid.CreateVersion7(),
             Type = message.GetType().AssemblyQualifiedName!,
-            Content = jsonDocument,
+            Content = jsonString,
             OccuredOnTime = DateTime.UtcNow
         };
 

@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "targets": {
     "net10.0": {
       "AspNetCore.HealthChecks.NpgSql/9.0.0": {
@@ -1592,7 +1592,7 @@
           }
         }
       },
-      "Npgsql/10.0.3": {
+      "Npgsql/10.0.4": {
         "type": "package",
         "compile": {
           "lib/net10.0/Npgsql.dll": {
@@ -1601,6 +1601,22 @@
         },
         "runtime": {
           "lib/net10.0/Npgsql.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Npgsql.DependencyInjection/10.0.4": {
+        "type": "package",
+        "dependencies": {
+          "Npgsql": "10.0.4"
+        },
+        "compile": {
+          "lib/net8.0/Npgsql.DependencyInjection.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Npgsql.DependencyInjection.dll": {
             "related": ".xml"
           }
         }
@@ -5010,10 +5026,10 @@
         "packageIcon.png"
       ]
     },
-    "Npgsql/10.0.3": {
-      "sha512": "7nb5YzXuvWWJxB0J8DiyL3we+X4FOctZrt0fIBnucOIaIevFEEwGQVZKtiu9olXdlNAK1eNgqSral6r/jlhI4w==",
+    "Npgsql/10.0.4": {
+      "sha512": "m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw==",
       "type": "package",
-      "path": "npgsql/10.0.3",
+      "path": "npgsql/10.0.4",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -5024,8 +5040,23 @@
         "lib/net8.0/Npgsql.xml",
         "lib/net9.0/Npgsql.dll",
         "lib/net9.0/Npgsql.xml",
-        "npgsql.10.0.3.nupkg.sha512",
+        "npgsql.10.0.4.nupkg.sha512",
         "npgsql.nuspec",
+        "postgresql.png"
+      ]
+    },
+    "Npgsql.DependencyInjection/10.0.4": {
+      "sha512": "+vG77KU5YV3EK9MB00FDBqX9qsPs12VesIe/5sIxYAsi1RT1ly3GErQdDaOrahzkN8XtPW+jQPQl02ARR9W8Rg==",
+      "type": "package",
+      "path": "npgsql.dependencyinjection/10.0.4",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "lib/net8.0/Npgsql.DependencyInjection.dll",
+        "lib/net8.0/Npgsql.DependencyInjection.xml",
+        "npgsql.dependencyinjection.10.0.4.nupkg.sha512",
+        "npgsql.dependencyinjection.nuspec",
         "postgresql.png"
       ]
     },
@@ -5950,6 +5981,7 @@
       "Microsoft.Extensions.Diagnostics.HealthChecks >= 11.0.0",
       "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore >= 10.0.15",
       "Newtonsoft.Json >= 13.0.4",
+      "Npgsql.DependencyInjection >= 10.0.4",
       "Payments.Infrastructure >= 1.0.0",
       "Reservations.Infrastructure >= 1.0.0",
       "Scrutor >= 7.0.0",
@@ -5976,11 +6008,12 @@
         "net10.0"
       ],
       "sources": {
-        "/usr/share/dotnet/library-packs": {},
+        "/home/simon/.local/share/dotnetup/dotnet/library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net10.0": {
+          "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
             "/run/media/simon/Samsung_T5/Projects/GameReserve/GameReserve/src/Modules/Games/Games.Infrastructure/Games.Infrastructure.csproj": {
@@ -6008,10 +6041,11 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.100"
+      "SdkAnalysisLevel": "10.0.400"
     },
     "frameworks": {
       "net10.0": {
+        "framework": "net10.0",
         "targetAlias": "net10.0",
         "dependencies": {
           "AspNetCore.HealthChecks.NpgSql": {
@@ -6064,6 +6098,10 @@
             "target": "Package",
             "version": "[13.0.4, )"
           },
+          "Npgsql.DependencyInjection": {
+            "target": "Package",
+            "version": "[10.0.4, )"
+          },
           "Scrutor": {
             "target": "Package",
             "version": "[7.0.0, )"
@@ -6096,7 +6134,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.114/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "/home/simon/.local/share/dotnetup/dotnet/sdk/10.0.404/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
