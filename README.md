@@ -59,6 +59,7 @@ To prevent race conditions when running multiple server instances, Outbox and In
 <img src="assets/Diagrams/OutboxPattern.png"/>
 </p>
 
+
 ---
 
 ## Running the application
@@ -89,6 +90,7 @@ Docker Compose starts:
 - Redis
 - RabbitMQ
 
+
 ---
 
 ## Fake Payment Gateway
@@ -106,6 +108,7 @@ The default development configuration uses:
 The Fake Payment Gateway uses an internal payment processor to simulate payment processing.
 
 This makes it possible to test the complete reservation lifecycle without external payment dependencies.
+
 
 ---
 
@@ -141,6 +144,7 @@ For local development, Stripe CLI can forward webhook events:
 stripe listen --forward-to localhost:5110/webhook/stripe
 ```
 
+
 ---
 
 ## Tech Stack
@@ -165,6 +169,7 @@ stripe listen --forward-to localhost:5110/webhook/stripe
   
 - **External APIs:** NBP Exchange Rates API
 
+
 ---
 
 ## Currency Conversion – National Bank of Poland (NBP) API
@@ -183,6 +188,7 @@ The application integrates with the public **National Bank of Poland (NBP) Web A
 This integration demonstrates communication with an external public REST API, handling JSON responses, and incorporating third-party exchange-rate data into the payment workflow.
 
 API documentation: [NBP Web API](https://api.nbp.pl/en.html)
+
 
 ---
 
