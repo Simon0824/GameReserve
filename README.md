@@ -32,6 +32,7 @@ End-to-end payment workflow, including asynchronous communication between module
 **Transactional Outbox Pattern**
 
 Domain events are persisted alongside business data within a single database transaction and subsequently published to RabbitMQ by a background processor.
+To prevent race conditions when running multiple server instances, Outbox and Inbox message processing uses database-level locking and a lease-based mechanism. Messages are atomically claimed using SQL queries with FOR UPDATE SKIP LOCKED, ensuring that each message is processed by only one instance at a time.
 
 <p align="center">
 <img src="assets/Diagrams/OutboxPattern.png"/>
