@@ -9,6 +9,17 @@ The system goes beyond basic CRUD operations by implementing reservation workflo
 
 ---
 
+## Features
+
+- **Transactional Outbox Pattern** – Reliable domain event publishing to RabbitMQ with database-level locking and lease-based message claiming.
+- **Multi-Instance Message Processing** – Pessimistic locking with FOR UPDATE SKIP LOCKED allows multiple application instances to process messages safely.
+- **Stripe Webhook Handling** – Securely process asynchronous payment notifications and update reservation statuses.
+- **Authentication & Authorization** – ASP.NET Core Identity with JWT access and refresh tokens and role-based access control.
+- **Automated Testing** – Unit and integration tests using xUnit, NSubstitute and Testcontainers.
+- **Currency Exchange Rates** – Retrieve currency exchange rates from the NBP API with Redis caching.
+
+---
+
 ## Architecture diagrams
 
 **High-Level Architecture**
