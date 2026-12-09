@@ -13,6 +13,8 @@ The system goes beyond basic CRUD operations by implementing reservation workflo
 
 - **Transactional Outbox Pattern** – Reliable domain event publishing to RabbitMQ with database-level locking and lease-based message claiming.
 - **Multi-Instance Message Processing** – Pessimistic locking with FOR UPDATE SKIP LOCKED allows multiple application instances to process messages safely.
+- **EF Core Interceptors** – Centralized handling of database operations through EF Core interceptors, including automatic domain event collection and persistence.
+- **Transactional Request Handling** – Database transactions managed through MediatR pipeline behaviors, ensuring consistent execution of application commands.
 - **Stripe Webhook Handling** – Securely process asynchronous payment notifications and update reservation statuses.
 - **Authentication & Authorization** – ASP.NET Core Identity with JWT access and refresh tokens and role-based access control.
 - **Automated Testing** – Unit and integration tests using xUnit, NSubstitute and Testcontainers.
