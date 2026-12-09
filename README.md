@@ -12,12 +12,19 @@ The system goes beyond basic CRUD operations by implementing reservation workflo
 ## Features
 
 - **Transactional Outbox Pattern** – Reliable domain event publishing to RabbitMQ with database-level locking and lease-based message claiming.
+  
 - **Multi-Instance Message Processing** – Pessimistic locking with FOR UPDATE SKIP LOCKED allows multiple application instances to process messages safely.
+  
 - **EF Core Interceptors** – Centralized handling of database operations through EF Core interceptors, including automatic domain event collection and persistence.
+  
 - **Transactional Request Handling** – Database transactions managed through MediatR pipeline behaviors, ensuring consistent execution of application commands.
+  
 - **Stripe Webhook Handling** – Securely process asynchronous payment notifications and update reservation statuses.
+  
 - **Authentication & Authorization** – ASP.NET Core Identity with JWT access and refresh tokens and role-based access control.
+  
 - **Automated Testing** – Unit and integration tests using xUnit, NSubstitute and Testcontainers.
+  
 - **Currency Exchange Rates** – Retrieve currency exchange rates from the NBP API with Redis caching.
 
 ---
@@ -45,7 +52,8 @@ End-to-end payment workflow, including asynchronous communication between module
 **Transactional Outbox Pattern**
 
 Domain events are persisted alongside business data within a single database transaction and subsequently published to RabbitMQ by a background processor.
-To prevent race conditions when running multiple server instances, Outbox and Inbox message processing uses database-level locking and a lease-based mechanism. Messages are atomically claimed using SQL queries with FOR UPDATE SKIP LOCKED, ensuring that each message is processed by only one instance at a time.
+
+To prevent race conditions when running multiple server instances, Outbox and Inbox message processing uses database-level locking and a lease-based mechanism. Messages are atomically claimed using SQL queries with `FOR UPDATE SKIP LOCKED`, ensuring that each message is processed by only one instance at a time.
 
 <p align="center">
 <img src="assets/Diagrams/OutboxPattern.png"/>
@@ -132,6 +140,30 @@ For local development, Stripe CLI can forward webhook events:
 ```bash
 stripe listen --forward-to localhost:5110/webhook/stripe
 ```
+
+---
+
+## Tech Stack
+
+- **Backend:** C#, .NET 10, ASP.NET Core Web API, EF Core, Dapper
+  
+- **Architecture:** Modular Monolith, DDD, Clean Architecture, CQRS, MediatR
+  
+- **Messaging:** RabbitMQ, MassTransit, Transactional Outbox/Inbox
+  
+- **Database & Caching:** PostgreSQL, Redis
+  
+- **Authentication:** ASP.NET Core Identity, JWT
+  
+- **Payments:** Stripe API, Webhooks
+  
+- **Validation:** FluentValidation, MediatR Pipeline Behaviors
+  
+- **Testing:** xUnit, NSubstitute, FluentAssertions, Testcontainers
+  
+- **Infrastructure:** Docker, Docker Compose, GitHub Actions, Azure
+  
+- **External APIs:** NBP Exchange Rates API
 
 ---
 
