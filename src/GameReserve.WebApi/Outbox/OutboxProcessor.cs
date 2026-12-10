@@ -36,7 +36,7 @@ public class OutboxProcessor<TContext>(TContext context, IServiceProvider servic
                        FOR UPDATE SKIP LOCKED
                        )
                        UPDATE "{schema}"."{tableName}" target
-                       SET "LockedBy" = @WorkerId,
+                       SET "LockedBy" = @Worker,
                            "LockedUntil" = @LockedUntil
                        FROM locked_batch
                        WHERE target."Id" = locked_batch."Id"
@@ -45,7 +45,7 @@ public class OutboxProcessor<TContext>(TContext context, IServiceProvider servic
 
             var result = await connection.QueryAsync<OutboxMessage>(
                 sql, 
-                new {BatchSize, Now = now, WorkerId = workerId, LockedUntil = lockedUntil});
+                new {BatchSize, Now = now, Worker = workerId.WorkerId, LockedUntil = lockedUntil});
             
             outboxMessages = result.ToList();
         }

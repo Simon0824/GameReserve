@@ -38,7 +38,7 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
                       )
                       UPDATE "{schema}"."{tableName}" target
                       SET "LockedUntil" = @LockedUntil,
-                          "LockedBy" = @WorkerId
+                          "LockedBy" = @Worker
                       FROM locked_batch
                       WHERE target."Id" = locked_batch."Id"
                       RETURNING target.*;
@@ -46,7 +46,7 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
             
             var result = await connection.QueryAsync<InboxMessage>(
                 sql,
-                new {BatchSize, Now = now, WorkerId = workerId, LockedUntil = lockedUntil}
+                new {BatchSize, Now = now, Worker = workerId.WorkerId, LockedUntil = lockedUntil}
             );
 
             inboxMessages = result.ToList();

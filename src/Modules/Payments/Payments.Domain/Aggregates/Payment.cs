@@ -36,9 +36,19 @@ public class Payment : Entity<PaymentId>
         return Result.Success;
     }
 
-    public void Failed()
+    public Result Failed()
     {
+        if(Status == PaymentStatus.Failed)
+        {
+            return Result.Success;
+        }
+        else if(Status == PaymentStatus.Completed)
+        {
+            return Result.Failure(PaymentErrors.PaymentAlreadyFailed);
+        }
+
         Status = PaymentStatus.Failed;
+        return Result.Success;
     }
 
     private Payment() {}

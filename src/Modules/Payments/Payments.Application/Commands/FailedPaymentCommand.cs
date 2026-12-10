@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Payments.Domain.Aggregates;
+using Payments.Domain.Enums;
 using Payments.Domain.Interfaces;
 using Payments.Domain.Primitives;
 using SharedKernel.Application.Abstractions.Messaging;
@@ -24,7 +25,18 @@ public class FailedPaymentCommandHandler(
             return PaymentErrors.PaymentWithExternalIdNotFound;
         }
 
-        payment.Failed();
+        if(payment.Status == PaymentStatus.Failed)
+        {
+            return Result.Success;
+        }
+
+        var result = payment.Failed();
+
+        if(result.IsFailed)
+        {
+            return result;
+        }
+        
         await paymentsRepository.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Payment failed");
 

@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Payments.Domain.Aggregates;
+using Payments.Domain.Enums;
 using Payments.Domain.Interfaces;
 using Payments.Domain.Primitives;
 using SharedKernel.Application.Abstractions.Messaging;
@@ -24,7 +25,18 @@ public class ConfirmPaymentCommandHandler(
             return PaymentErrors.PaymentWithExternalIdNotFound;
         }
 
-        payment.Complete();
+        if(payment.Status == PaymentStatus.Completed)
+        {
+            return Result.Success;
+        }
+
+        var result = payment.Complete();
+
+        if(result.IsFailed)
+        {
+            return result;            
+        }
+
         await paymentsRepository.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Payment confirmed");
 
