@@ -1,3 +1,4 @@
+using System.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -7,6 +8,7 @@ using GameReserve.WebApi.BackgroundServices;
 using GameReserve.WebApi.DependencyInjection;
 using GameReserve.WebApi.Exceptions;
 using GameReserve.WebApi.Extensions;
+using GameReserve.WebApi.Infrastructure.Messaging;
 using GameReserve.WebApi.Middleware;
 using GameReserve.WebApi.Outbox;
 using Games.Infrastructure.Data;
@@ -69,6 +71,23 @@ builder.Services.AddMassTransit(busConfiguration =>
         {
             h.Username("guest");
             h.Password("guest");
+        });
+
+        config.ReceiveEndpoint("reservationsInbox", e =>
+        {
+           e.InboxDelayedRedelivery();
+
+            e.ConfigureConsumer<ReservationsInboxConsumer<UserCreatedIntegrationEvent>>(context);
+            e.ConfigureConsumer<ReservationsInboxConsumer<UserDeletedIntegrationEvent>>(context);
+            e.ConfigureConsumer<ReservationsInboxConsumer<PaymentConfirmedIntegrationEvent>>(context);
+            e.ConfigureConsumer<ReservationsInboxConsumer<PaymentFailedIntegrationEvent>>(context);
+        });
+
+        config.ReceiveEndpoint("paymentsInbox", e =>
+        {
+            e.InboxDelayedRedelivery();
+
+            e.ConfigureConsumer<PaymentsInboxConsumer<ReservationCreatedIntegrationEvent>>(context);
         });
 
         config.ConfigureEndpoints(context);
