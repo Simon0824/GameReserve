@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text.Json;
 using Dapper;
 using GameReserve.WebApi.Extensions;
@@ -11,6 +10,7 @@ namespace GemeReserve.WebApi.Inbox;
 public class InboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider, NpgsqlDataSource dataSource, WorkersId workerId) where TContext : DbContext
 {
     private const int BatchSize = 10;
+    private const int MaxRetries = 5;
     public async Task ExecuteAsync(CancellationToken cancellationToken)
     {
         IEnumerable<InboxMessage> inboxMessages;
@@ -31,7 +31,10 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
             var sql = $"""
                       WITH locked_batch AS(
                       SELECT "Id" FROM "{schema}"."{tableName}"
-                      WHERE "ProcessedOnTime" IS NULL AND ("LockedUntil" IS NULL OR "LockedUntil" < @now)
+                      WHERE "ProcessedOnTime" IS NULL 
+                      AND ("LockedUntil" IS NULL OR "LockedUntil" < @now) 
+                      AND ("NextRetry" IS NULL OR "NextRetry" <= @now)
+                      AND "RetryCount" <= @MaxRetry
                       ORDER BY "OccuredOnTime"
                       LIMIT @BatchSize
                       FOR UPDATE SKIP LOCKED
@@ -46,7 +49,7 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
             
             var result = await connection.QueryAsync<InboxMessage>(
                 sql,
-                new {BatchSize, Now = now, Worker = workerId.WorkerId, LockedUntil = lockedUntil}
+                new {BatchSize, Now = now, Worker = workerId.WorkerId, LockedUntil = lockedUntil, MaxRetry = MaxRetries}
             );
 
             inboxMessages = result.ToList();
@@ -73,10 +76,12 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
                 }
 
                 await context.Set<InboxMessage>()
-                                .Where(i => i.Id == inboxMessage.Id)
-                                .ExecuteUpdateAsync(i => i
+                             .Where(i => i.Id == inboxMessage.Id)
+                             .ExecuteUpdateAsync(i => i
                                     .SetProperty(inbox => inbox.ProcessedOnTime, DateTime.UtcNow)
-                                    .SetProperty(inbox => inbox.Error, (string?)null), 
+                                    .SetProperty(inbox => inbox.Error, (string?)null)
+                                    .SetProperty(inbox => inbox.LockedBy, (string?)null)
+                                    .SetProperty(inbox => inbox.LockedUntil, (DateTime?)null),
                                     cancellationToken);
 
                 await context.SaveChangesAsync(cancellationToken);
@@ -85,8 +90,13 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
             {
                 await context.Set<InboxMessage>()
                              .Where(m => m.Id == inboxMessage.Id)
-                             .ExecuteUpdateAsync(m => 
-                                m.SetProperty(p => p.Error, ex.Message), cancellationToken);
+                             .ExecuteUpdateAsync(m => m
+                                 .SetProperty(p => p.Error, ex.Message)
+                                 .SetProperty(p => p.RetryCount, p => p.RetryCount + 1)
+                                 .SetProperty(p => p.NextRetry, now.AddSeconds(12) )
+                                 .SetProperty(inbox => inbox.LockedBy, (string?)null)
+                                 .SetProperty(inbox => inbox.LockedUntil, (DateTime?)null), 
+                                 cancellationToken);
             }
         }
     }

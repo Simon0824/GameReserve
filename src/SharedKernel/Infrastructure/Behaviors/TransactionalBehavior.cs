@@ -1,9 +1,7 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using SharedKernel.Domain.Abstractions;
 using SharedKernel.Domain.Interfaces;
-using SharedKernel.IntegrationEvents;
 
 namespace SharedKernel.Infrastructure.Behaviors;
 public abstract class TransactionalBehaviorBase<TRequest, TResponse, TContext>(TContext context) : 

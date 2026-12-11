@@ -6,6 +6,8 @@ public class InboxMessage
   public string Content {get; init;} = string.Empty;
   public DateTime OccuredOnTime {get; set;}
   public DateTime? ProcessedOnTime {get; set;}
+  public int RetryCount {get; set;}
+  public DateTime? NextRetry {get; set;}
   public string? LockedBy {get; set;}
   public DateTime? LockedUntil {get; set;}
   public string? Error {get; set;}  

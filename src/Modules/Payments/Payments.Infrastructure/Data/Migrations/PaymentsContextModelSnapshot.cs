@@ -67,11 +67,17 @@ namespace Payments.Infrastructure.Data.Migrations
                     b.Property<DateTime?>("LockedUntil")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("NextRetry")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("OccuredOnTime")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("ProcessedOnTime")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Type")
                         .IsRequired()

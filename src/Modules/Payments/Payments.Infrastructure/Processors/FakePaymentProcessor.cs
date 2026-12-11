@@ -29,7 +29,7 @@ public class FakePaymentProcessor(ISender sender, ILogger<FakePaymentProcessor> 
             if(isFailed.IsFailed)
                 throw new Exception($"Cannot proccess failed payment: {isFailed.Error.Code}");
         }
-
+        
         await sender.Send(new ConfirmPaymentCommand(paymentId.Value));
     }
 }
