@@ -47,7 +47,7 @@ namespace Identity.Infrastructure.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("refreshTokens");
+                    b.ToTable("refreshTokens", (string)null);
                 });
 
             modelBuilder.Entity("Identity.Domain.UserAggregate.User", b =>
@@ -270,10 +270,13 @@ namespace Identity.Infrastructure.Data.Migrations
                     b.Property<string>("Error")
                         .HasColumnType("text");
 
-                    b.Property<string>("LockedBy")
-                        .HasColumnType("text");
+                    b.Property<Guid?>("LockedBy")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextRetry")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("OccuredOnTime")
@@ -281,6 +284,9 @@ namespace Identity.Infrastructure.Data.Migrations
 
                     b.Property<DateTime?>("ProcessedOnTime")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Type")
                         .IsRequired()

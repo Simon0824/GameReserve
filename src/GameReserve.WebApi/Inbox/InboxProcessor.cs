@@ -7,10 +7,14 @@ using Npgsql;
 using SharedKernel.Domain.Abstractions;
 
 namespace GemeReserve.WebApi.Inbox;
-public class InboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider, NpgsqlDataSource dataSource, WorkersId workerId) where TContext : DbContext
+public class InboxProcessor<TContext>(
+                                    TContext context, 
+                                    IServiceProvider serviceProvider, 
+                                    NpgsqlDataSource dataSource, 
+                                    WorkersId workerId) where TContext : DbContext
 {
     private const int BatchSize = 10;
-    private const int MaxRetries = 5;
+    private const int MaxRetries = 4;
     public async Task ExecuteAsync(CancellationToken cancellationToken)
     {
         IEnumerable<InboxMessage> inboxMessages;
@@ -23,17 +27,14 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
         var tableName = entityType.GetTableName()
                                         ?? throw new InvalidOperationException("InboxMessages table not found");
 
-        var now = DateTime.UtcNow;
-        var lockedUntil = now.AddMinutes(5);
-
         await using (var connection = await dataSource.OpenConnectionAsync(cancellationToken))
         {
             var sql = $"""
                       WITH locked_batch AS(
                       SELECT "Id" FROM "{schema}"."{tableName}"
                       WHERE "ProcessedOnTime" IS NULL 
-                      AND ("LockedUntil" IS NULL OR "LockedUntil" < @now) 
-                      AND ("NextRetry" IS NULL OR "NextRetry" <= @now)
+                      AND ("LockedUntil" IS NULL OR "LockedUntil" < @Now) 
+                      AND ("NextRetry" IS NULL OR "NextRetry" <= @Now)
                       AND "RetryCount" <= @MaxRetry
                       ORDER BY "OccuredOnTime"
                       LIMIT @BatchSize
@@ -49,13 +50,18 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
             
             var result = await connection.QueryAsync<InboxMessage>(
                 sql,
-                new {BatchSize, Now = now, Worker = workerId.WorkerId, LockedUntil = lockedUntil, MaxRetry = MaxRetries}
-            );
+                new {
+                    BatchSize, 
+                    Now = DateTime.UtcNow, 
+                    Worker = workerId.WorkerId, 
+                    LockedUntil = DateTime.UtcNow.AddMinutes(5), 
+                    MaxRetry = MaxRetries
+                    });
 
             inboxMessages = result.ToList();
         };
 
-        if(inboxMessages is null)
+        if(!inboxMessages.Any())
             return;
         
         foreach(var inboxMessage in inboxMessages)
@@ -76,25 +82,27 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
                 }
 
                 await context.Set<InboxMessage>()
-                             .Where(i => i.Id == inboxMessage.Id)
+                             .Where(i => i.Id == inboxMessage.Id &&
+                                        i.LockedBy == workerId.WorkerId)
                              .ExecuteUpdateAsync(i => i
                                     .SetProperty(inbox => inbox.ProcessedOnTime, DateTime.UtcNow)
                                     .SetProperty(inbox => inbox.Error, (string?)null)
-                                    .SetProperty(inbox => inbox.LockedBy, (string?)null)
-                                    .SetProperty(inbox => inbox.LockedUntil, (DateTime?)null),
+                                    .SetProperty(inbox => inbox.LockedBy, (Guid?)null)
+                                    .SetProperty(inbox => inbox.LockedUntil, (DateTime?)null)
+                                    .SetProperty(inbox => inbox.RetryCount, 0)
+                                    .SetProperty(inbox => inbox.NextRetry, (DateTime?)null),
                                     cancellationToken);
-
-                await context.SaveChangesAsync(cancellationToken);
             }
             catch(Exception ex)
             {
                 await context.Set<InboxMessage>()
-                             .Where(m => m.Id == inboxMessage.Id)
+                             .Where(m => m.Id == inboxMessage.Id &&
+                                        m.LockedBy == workerId.WorkerId)
                              .ExecuteUpdateAsync(m => m
                                  .SetProperty(p => p.Error, ex.Message)
                                  .SetProperty(p => p.RetryCount, p => p.RetryCount + 1)
-                                 .SetProperty(p => p.NextRetry, now.AddSeconds(12) )
-                                 .SetProperty(inbox => inbox.LockedBy, (string?)null)
+                                 .SetProperty(p => p.NextRetry, DateTime.UtcNow.AddSeconds(12) )
+                                 .SetProperty(inbox => inbox.LockedBy, (Guid?)null)
                                  .SetProperty(inbox => inbox.LockedUntil, (DateTime?)null), 
                                  cancellationToken);
             }
@@ -105,7 +113,8 @@ public class InboxProcessor<TContext>(TContext context, IServiceProvider service
     {
         await context.Set<InboxMessage>().Where(
                                             e => e.ProcessedOnTime != null 
-                                            && (DateTime.UtcNow - e.ProcessedOnTime) > TimeSpan.FromDays(1))
+                                            && (e.ProcessedOnTime <= DateTime.UtcNow.AddDays(-1)
+                                            || e.OccuredOnTime <= DateTime.UtcNow.AddDays(-3)))
                                             .ExecuteDeleteAsync(cancellationToken);
     }
 }

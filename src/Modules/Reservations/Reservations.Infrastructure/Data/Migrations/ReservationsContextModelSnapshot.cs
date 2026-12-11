@@ -48,7 +48,7 @@ namespace Reservations.Infrastructure.Data.Migrations
 
                     b.HasIndex("ReservationProfileId");
 
-                    b.ToTable("Reservations");
+                    b.ToTable("Reservations", (string)null);
                 });
 
             modelBuilder.Entity("Reservations.Domain.Aggregates.ReservationProfile", b =>
@@ -64,7 +64,7 @@ namespace Reservations.Infrastructure.Data.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("ReservationProfiles");
+                    b.ToTable("ReservationProfiles", (string)null);
                 });
 
             modelBuilder.Entity("SharedKernel.Domain.Abstractions.InboxMessage", b =>
@@ -80,8 +80,8 @@ namespace Reservations.Infrastructure.Data.Migrations
                     b.Property<string>("Error")
                         .HasColumnType("text");
 
-                    b.Property<string>("LockedBy")
-                        .HasColumnType("text");
+                    b.Property<Guid?>("LockedBy")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime?>("LockedUntil")
                         .HasColumnType("timestamp with time zone");
@@ -120,10 +120,13 @@ namespace Reservations.Infrastructure.Data.Migrations
                     b.Property<string>("Error")
                         .HasColumnType("text");
 
-                    b.Property<string>("LockedBy")
-                        .HasColumnType("text");
+                    b.Property<Guid?>("LockedBy")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextRetry")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("OccuredOnTime")
@@ -131,6 +134,9 @@ namespace Reservations.Infrastructure.Data.Migrations
 
                     b.Property<DateTime?>("ProcessedOnTime")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Type")
                         .IsRequired()

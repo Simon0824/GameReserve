@@ -45,7 +45,7 @@ namespace Payments.Infrastructure.Data.Migrations
                     b.HasIndex("ExternalPaymentId")
                         .IsUnique();
 
-                    b.ToTable("Payments");
+                    b.ToTable("Payments", (string)null);
                 });
 
             modelBuilder.Entity("SharedKernel.Domain.Abstractions.InboxMessage", b =>
@@ -61,8 +61,8 @@ namespace Payments.Infrastructure.Data.Migrations
                     b.Property<string>("Error")
                         .HasColumnType("text");
 
-                    b.Property<string>("LockedBy")
-                        .HasColumnType("text");
+                    b.Property<Guid?>("LockedBy")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime?>("LockedUntil")
                         .HasColumnType("timestamp with time zone");
@@ -101,10 +101,13 @@ namespace Payments.Infrastructure.Data.Migrations
                     b.Property<string>("Error")
                         .HasColumnType("text");
 
-                    b.Property<string>("LockedBy")
-                        .HasColumnType("text");
+                    b.Property<Guid?>("LockedBy")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextRetry")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("OccuredOnTime")
@@ -112,6 +115,9 @@ namespace Payments.Infrastructure.Data.Migrations
 
                     b.Property<DateTime?>("ProcessedOnTime")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Type")
                         .IsRequired()
@@ -135,7 +141,7 @@ namespace Payments.Infrastructure.Data.Migrations
 
                     b.HasIndex("PaymentId");
 
-                    b.ToTable("DomainEvent");
+                    b.ToTable("DomainEvent", (string)null);
                 });
 
             modelBuilder.Entity("SharedKernel.Domain.Primivites.DomainEvent.DomainEvent", b =>
