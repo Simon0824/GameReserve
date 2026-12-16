@@ -31,11 +31,17 @@ public class LoginUserCommandHandler(IUserRepository userRepository, ITokenProvi
         if(user.Status == UserStatus.Banned)
             return UserErrors.UserBanned;
 
+        var oldToken = await userRepository.FindRefreshTokenByUser(user.Id, cancellationToken);
+
+        if(oldToken != null)
+            oldToken.Revoke();
+
         var token = await tokenProvider.CreateToken(user);
 
         var refreshToken = RefreshToken.CreateRefreshToken(user.Id, tokenProvider.GenerateRefreshToken(), user);
 
         userRepository.AddRefreshToken(refreshToken);
+        
         await userRepository.SaveChangesAsync(cancellationToken);
 
         return new LoginUserResultDTO(

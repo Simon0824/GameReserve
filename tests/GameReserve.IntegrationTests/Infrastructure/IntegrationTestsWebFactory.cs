@@ -15,6 +15,19 @@ using Testcontainers.Redis;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Configuration;
+using Reservations.Application.InboxConsumer;
+using Payments.Application.PaymentsInboxConsumer;
+using SharedKernel.IntegrationEvents;
+using Identity.Application.IdentityAppliactionMarker;
+using Reservations.Application;
+using Payments.Application;
+using Org.BouncyCastle.Asn1.X509.Qualified;
+using MediatR;
+using Identity.Infrastructure.Behaviors;
+using Reservations.Infrastructure.Behaviors;
+using Payments.Infrastructure.Behaviors;
+using Identity.Domain.UserAggregate;
+using Microsoft.AspNetCore.Identity;
 
 namespace GameReserve.IntegrationTests.Infrastructure;
 public class IntegrationTestsWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
@@ -40,7 +53,10 @@ public class IntegrationTestsWebFactory : WebApplicationFactory<Program>, IAsync
             {
                 ["Admin:Email"] = "admin@example.com",
                 ["Admin:Password"] = "TestPassword123!",
-                ["Admin:FullName"]= "Admin"
+                ["Admin:FullName"]= "Admin",
+                ["Jwt:Secret"]= "fcbbdbaf69a823c325b7a65ba609759b7d50137582c6ac8f76ee59d3029de72a",
+                ["Jwt:Issuer"]= "JwtIssuer",
+                ["Jwt:Audience"]= "JwtAudience"
             });
         });
 
@@ -92,6 +108,12 @@ public class IntegrationTestsWebFactory : WebApplicationFactory<Program>, IAsync
 
             services.RemoveAll(typeof(IConnectionMultiplexer));
 
+            var mediatrDescript = services.Where(x => x.ServiceType.FullName?.Contains("MediatR") == true).ToList();
+
+            foreach(var descriptor in mediatrDescript)
+            {
+                services.Remove(descriptor);
+            }
 
             services.AddDbContext<IdentityContext>(options =>
             {
@@ -128,6 +150,16 @@ public class IntegrationTestsWebFactory : WebApplicationFactory<Program>, IAsync
 
             services.AddMassTransitTestHarness(x =>
             {
+
+                x.SetKebabCaseEndpointNameFormatter();
+
+                x.AddConsumer<ReservationsInboxConsumer<UserCreatedIntegrationEvent>>();
+                x.AddConsumer<ReservationsInboxConsumer<UserDeletedIntegrationEvent>>();
+                x.AddConsumer<ReservationsInboxConsumer<PaymentConfirmedIntegrationEvent>>();
+                x.AddConsumer<ReservationsInboxConsumer<PaymentFailedIntegrationEvent>>();
+
+                x.AddConsumer<PaymentsInboxConsumer<ReservationCreatedIntegrationEvent>>();
+                
                 x.UsingRabbitMq((context, cfg) =>
                 {
                     cfg.Host(_rabbitMq.GetConnectionString(), h =>
@@ -139,6 +171,18 @@ public class IntegrationTestsWebFactory : WebApplicationFactory<Program>, IAsync
                     cfg.ConfigureEndpoints(context);
                 });
             });
+
+            services.AddMediatR(cfg =>
+            {
+                cfg.RegisterServicesFromAssemblies(
+                                typeof(IdentityApplicationMarker).Assembly,
+                                typeof(ReservationsApplicationMarker).Assembly,
+                                typeof(PaymentsApplicationMarker).Assembly);
+            });
+
+            services.AddScoped(typeof(IPipelineBehavior<,>), typeof(IdentityTransactionalBehavior<,>));
+            services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ReservationsTransactionalBehavior<,>));
+            services.AddScoped(typeof(IPipelineBehavior<,>), typeof(PaymentsTransactionalBehavior<,>));
         });
     }
     public async Task InitializeAsync()

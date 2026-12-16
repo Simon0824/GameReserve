@@ -36,6 +36,7 @@ public class LoginWithRefreshTokenCommandHandler(IUserRepository userRepository,
 
         var newRefreshToken = RefreshToken.CreateRefreshToken(user.Id, tokenProvider.GenerateRefreshToken(), user);
 
+
         userRepository.AddRefreshToken(newRefreshToken);
 
         await userRepository.SaveChangesAsync(cancellationToken);
