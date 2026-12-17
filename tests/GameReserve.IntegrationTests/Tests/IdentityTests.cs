@@ -175,11 +175,6 @@ public class IdentityTests : BaseIntegrationTests
 
 
         //Assert
-        var inboxMessages = await ReservationsContext.InboxMessages.AsNoTracking().ToListAsync();
-
-        var outboxMessages = await IdentityContext.OutboxMessages
-                                                    .AsNoTracking()
-                                                    .ToListAsync();
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
 

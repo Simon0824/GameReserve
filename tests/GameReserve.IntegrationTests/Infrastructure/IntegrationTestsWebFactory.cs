@@ -162,11 +162,15 @@ public class IntegrationTestsWebFactory : WebApplicationFactory<Program>, IAsync
                 
                 x.UsingRabbitMq((context, cfg) =>
                 {
-                    cfg.Host(_rabbitMq.GetConnectionString(), h =>
-                    {
-                        h.Username("guest");
-                        h.Password("guest");
-                    });
+                    cfg.Host(
+                        _rabbitMq.Hostname, 
+                        _rabbitMq.GetMappedPublicPort(5672), 
+                        "/", 
+                        h =>
+                        {
+                            h.Username("guest");
+                            h.Password("guest");
+                        });
 
                     cfg.ConfigureEndpoints(context);
                 });
@@ -208,6 +212,8 @@ public class IntegrationTestsWebFactory : WebApplicationFactory<Program>, IAsync
 
     async Task IAsyncLifetime.DisposeAsync()
     {
+        await base.DisposeAsync();
+
         await Task.WhenAll(
             _postgreSql.StopAsync(),
             _rabbitMq.StopAsync(),
@@ -216,7 +222,5 @@ public class IntegrationTestsWebFactory : WebApplicationFactory<Program>, IAsync
 
         Environment.SetEnvironmentVariable("ConnectionStrings__Default", null);
         Environment.SetEnvironmentVariable("ConnectionStrings__Redis", null);
-
-        await base.DisposeAsync();
     }
 }
