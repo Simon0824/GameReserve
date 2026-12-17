@@ -1,8 +1,6 @@
-using GameReserve.WebApi.Outbox;
 using Games.Infrastructure.Data;
 using GemeReserve.WebApi.Inbox;
 using Identity.Domain.UserAggregate;
-using Identity.Infrastructure.Auth;
 using Identity.Infrastructure.Data;
 using MassTransit;
 using MassTransit.Testing;
@@ -22,7 +20,6 @@ public class BaseIntegrationTests : IClassFixture<IntegrationTestsWebFactory>, I
     protected readonly GamesContext GamesContext;
     protected readonly IConfiguration Configuration;
     protected readonly ITestHarness TestHarness;
-    protected readonly OutboxProcessor<IdentityContext> OutboxIdentityWorker;
     protected readonly InboxProcessor<ReservationsContext> InboxReservationsWorker;
     protected readonly HttpClient Client;
     protected readonly ISender Sender;
@@ -43,7 +40,7 @@ public class BaseIntegrationTests : IClassFixture<IntegrationTestsWebFactory>, I
 
         TestHarness = _scope.ServiceProvider.GetRequiredService<ITestHarness>();
 
-        OutboxIdentityWorker = _scope.ServiceProvider.GetRequiredService<OutboxProcessor<IdentityContext>>();
+        //OutboxIdentityWorker = _scope.ServiceProvider.GetRequiredService<OutboxProcessor<IdentityContext>>();
 
         InboxReservationsWorker = _scope.ServiceProvider.GetRequiredService<InboxProcessor<ReservationsContext>>();
 

@@ -7,7 +7,7 @@ using Npgsql;
 using SharedKernel.Domain.Abstractions;
 
 namespace GameReserve.WebApi.Outbox;
-public class OutboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider, NpgsqlDataSource dataSource, WorkersId workerId) where TContext : DbContext
+public class OutboxProcessor<TContext>(TContext context, IServiceProvider serviceProvider, NpgsqlDataSource dataSource, WorkersId workerId, IPublishEndpoint publishEndpoint) where TContext : DbContext
 {
     private const int BatchSize = 10;
     private const int MaxRetries = 4;
@@ -69,11 +69,7 @@ public class OutboxProcessor<TContext>(TContext context, IServiceProvider servic
 
                 var deseralizedMessage = JsonSerializer.Deserialize(message.Content, messageType) ?? throw new Exception("Cannot deserialize message");     
 
-                using(var scope = serviceProvider.CreateAsyncScope())
-                {
-                    var scopePublishEndpoint = scope.ServiceProvider.GetRequiredService<IPublishEndpoint>();
-                    await scopePublishEndpoint.Publish(deseralizedMessage, messageType, cancellationToken);                        
-                }
+                await publishEndpoint.Publish(deseralizedMessage, messageType, cancellationToken);
 
                 await context.Set<OutboxMessage>()
                     .Where(m => m.Id == message.Id &&
@@ -97,7 +93,7 @@ public class OutboxProcessor<TContext>(TContext context, IServiceProvider servic
                                     .SetProperty(m => m.LockedBy, (Guid?)null)
                                     .SetProperty(m => m.LockedUntil, (DateTime?)null)
                                     .SetProperty(m => m.RetryCount, m => m.RetryCount + 1)
-                                    .SetProperty(m => m.NextRetry, DateTime.UtcNow.AddSeconds(12)),
+                                    .SetProperty(m => m.NextRetry, DateTime.UtcNow.AddSeconds(5)),
                                     cancellationToken);
             }
         }

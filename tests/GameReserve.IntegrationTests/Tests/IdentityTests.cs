@@ -17,11 +17,18 @@ using Reservations.Domain.Primitives;
 using SharedKernel.IntegrationEvents;
 using Microsoft.EntityFrameworkCore;
 using MediatR;
+using GameReserve.WebApi.Outbox;
+using Identity.Infrastructure.Data;
 
 namespace GameReserve.IntegrationTests.Tests;
 public class IdentityTests : BaseIntegrationTests
 {
-    public IdentityTests(IntegrationTestsWebFactory factory) : base(factory){}
+    protected readonly OutboxProcessor<IdentityContext> OutboxIdentityWorker;
+
+    public IdentityTests(IntegrationTestsWebFactory factory) : base(factory)
+    {
+        OutboxIdentityWorker = _scope.ServiceProvider.GetRequiredService<OutboxProcessor<IdentityContext>>();
+    }
 
     [Fact]
     public async Task Create_ShouldAdd_UserToDatabase()

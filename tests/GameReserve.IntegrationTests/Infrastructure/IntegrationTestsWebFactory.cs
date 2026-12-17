@@ -21,13 +21,10 @@ using SharedKernel.IntegrationEvents;
 using Identity.Application.IdentityAppliactionMarker;
 using Reservations.Application;
 using Payments.Application;
-using Org.BouncyCastle.Asn1.X509.Qualified;
 using MediatR;
 using Identity.Infrastructure.Behaviors;
 using Reservations.Infrastructure.Behaviors;
 using Payments.Infrastructure.Behaviors;
-using Identity.Domain.UserAggregate;
-using Microsoft.AspNetCore.Identity;
 
 namespace GameReserve.IntegrationTests.Infrastructure;
 public class IntegrationTestsWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
@@ -108,6 +105,8 @@ public class IntegrationTestsWebFactory : WebApplicationFactory<Program>, IAsync
 
             services.RemoveAll(typeof(IConnectionMultiplexer));
 
+            services.RemoveAll(typeof(IPublisher));
+
             var mediatrDescript = services.Where(x => x.ServiceType.FullName?.Contains("MediatR") == true).ToList();
 
             foreach(var descriptor in mediatrDescript)
@@ -187,6 +186,10 @@ public class IntegrationTestsWebFactory : WebApplicationFactory<Program>, IAsync
             services.AddScoped(typeof(IPipelineBehavior<,>), typeof(IdentityTransactionalBehavior<,>));
             services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ReservationsTransactionalBehavior<,>));
             services.AddScoped(typeof(IPipelineBehavior<,>), typeof(PaymentsTransactionalBehavior<,>));
+  
+            services.Decorate<IPublishEndpoint, FailingPublishEndpoint>();
+
+            services.AddScoped(sp => (IFailingPublish)sp.GetRequiredService<IPublishEndpoint>());
         });
     }
     public async Task InitializeAsync()
