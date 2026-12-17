@@ -54,7 +54,7 @@ public class IntegrationTestsWebFactory : WebApplicationFactory<Program>, IAsync
                 ["Admin:Email"] = "admin@example.com",
                 ["Admin:Password"] = "TestPassword123!",
                 ["Admin:FullName"]= "Admin",
-                ["Jwt:Secret"]= "fcbbdbaf69a823c325b7a65ba609759b7d50137582c6ac8f76ee59d3029de72a",
+                ["Jwt:SecretKey"]= "fcbbdbaf69a823c325b7a65ba609759b7d50137582c6ac8f76ee59d3029de72a",
                 ["Jwt:Issuer"]= "JwtIssuer",
                 ["Jwt:Audience"]= "JwtAudience"
             });

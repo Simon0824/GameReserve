@@ -62,7 +62,7 @@ public class IdentityTests : BaseIntegrationTests
 
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(Configuration["Jwt:Secret"]!)),
+                Encoding.UTF8.GetBytes(Configuration["Jwt:SecretKey"]!)),
 
             ClockSkew = TimeSpan.Zero
         }, out var validatedToken);
@@ -72,8 +72,8 @@ public class IdentityTests : BaseIntegrationTests
         loginResult.IsSucceeded.Should().BeTrue();
         user.IsSucceeded.Should().BeTrue();
 
-        var refreshToken = loginResult.Value.RefreshToken;
-        var userId = user.Value.Id;
+        var refreshToken = loginResult.Value!.RefreshToken;
+        var userId = user.Value!.Id;
 
         var tokens = IdentityContext.refreshTokens
             .ToList();
@@ -123,12 +123,12 @@ public class IdentityTests : BaseIntegrationTests
 
         var oldToken = tokens.Single(r => r.Token == revokedToken.Token);
 
-        var newToken = tokens.Single(r => r.Token == revokedResult.Value.RefreshToken);
+        var newToken = tokens.Single(r => r.Token == revokedResult.Value!.RefreshToken);
 
         oldToken.ExpiresOnUtc.Should().BeBefore(DateTime.UtcNow);
         newToken.ExpiresOnUtc.Should().BeAfter(DateTime.UtcNow);
 
-        newToken.Token.Should().Be(revokedResult.Value.RefreshToken);
+        newToken.Token.Should().Be(revokedResult.Value!.RefreshToken);
     }
 
     [Fact]
@@ -196,6 +196,6 @@ public class IdentityTests : BaseIntegrationTests
 
         var profile = await ReservationsContext.ReservationProfiles.FirstOrDefaultAsync(p => p.UserId == parsedId);
 
-        profile.UserId.Should().Be(parsedId);
+        profile!.UserId.Should().Be(parsedId);
     }
 }
