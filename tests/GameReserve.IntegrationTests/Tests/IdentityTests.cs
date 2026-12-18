@@ -195,7 +195,9 @@ public class IdentityTests : BaseIntegrationTests
 
         consumed.Should().BeTrue();
 
-        var message = ReservationsContext.InboxMessages.FirstOrDefault(m => m.Type.Contains(nameof(UserCreatedIntegrationEvent)));
+        var message = await ReservationsContext.InboxMessages
+                 .AsNoTracking()
+                 .FirstOrDefaultAsync(m => m.Type.Contains(nameof(UserCreatedIntegrationEvent)));
     
         message.Should().NotBeNull();
 
