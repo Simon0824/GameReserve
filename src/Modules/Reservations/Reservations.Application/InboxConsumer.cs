@@ -3,7 +3,6 @@ using Dapper;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using Npgsql;
-using Reservations.Domain.Interfaces;
 using SharedKernel.IntegrationEvents;
 
 namespace Reservations.Application.InboxConsumer;
@@ -30,7 +29,7 @@ public class ReservationsInboxConsumer<TMessage>(NpgsqlDataSource dataSource, IL
             
             if(affectedRows == 0)
             {
-                logger.LogWarning("Duplicate message detected in Inbox. MessageId: {MessageId}, MessageType: {MessageType}",
+                logger.LogWarning($"Duplicate message detected in Inbox. MessageId: {context.Message.Id}, MessageType: {context.Message.GetType().Name}",
                                   context.Message.Id,
                                   context.Message.GetType().Name);
                 return;

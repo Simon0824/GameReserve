@@ -2774,6 +2774,10 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
+            "Dapper": {
+              "target": "Package",
+              "version": "[2.1.100, )"
+            },
             "MassTransit.RabbitMQ": {
               "target": "Package",
               "version": "[8.5.0, )"
@@ -2785,6 +2789,10 @@
             "Microsoft.Extensions.DependencyInjection.Abstractions": {
               "target": "Package",
               "version": "[11.0.0, )"
+            },
+            "Npgsql.DependencyInjection": {
+              "target": "Package",
+              "version": "[10.0.4, )"
             }
           },
           "imports": [

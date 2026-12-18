@@ -21,7 +21,7 @@ public static class DependencyInjection
         services.AddGamesApplicationDI()
                 .AddGamesInfrastructureDI(cfg);
 
-        services.AddPaymentsApplicationDI()
+        services.AddPaymentsApplicationDI(cfg)
                 .AddPaymentsInfrastructureDI(cfg);
         
         return services;
