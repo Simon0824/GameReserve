@@ -25,7 +25,6 @@ public static class DependencyInjection
         services.Decorate<IReservationsRepository, CachedReservationRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IReservationsOutboxRepository, ReservationsOutboxRepository>();
-        services.AddScoped<IReservationsInboxRepository, ReservationInboxRepository>();
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ReservationsTransactionalBehavior<,>));
         
         return services;

@@ -82,7 +82,7 @@ builder.Services.AddMassTransit(busConfiguration =>
             e.ConfigureConsumer<ReservationsInboxConsumer<PaymentConfirmedIntegrationEvent>>(context);
             e.ConfigureConsumer<ReservationsInboxConsumer<PaymentFailedIntegrationEvent>>(context);
         });
-
+ 
         config.ReceiveEndpoint("paymentsInbox", e =>
         {
             e.InboxDelayedRedelivery();

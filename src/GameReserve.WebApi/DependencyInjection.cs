@@ -15,7 +15,7 @@ public static class DependencyInjection
         services.AddIdentityApplicationDI()
                 .AddIdentityInfrastructureDI(cfg);
         
-        services.AddReservationsApplicationDI()
+        services.AddReservationsApplicationDI(cfg)
                 .AddReservationsInfrastructureDI(cfg);
         
         services.AddGamesApplicationDI()
