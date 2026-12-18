@@ -1,24 +1,43 @@
+using System.Text.Json;
+using Dapper;
 using MassTransit;
 using Microsoft.Extensions.Logging;
-using Payments.Domain.Interfaces;
+using Npgsql;
 using SharedKernel.IntegrationEvents;
 
 namespace Payments.Application.PaymentsInboxConsumer;
 public class PaymentsInboxConsumer<TMessage>(
-            ILogger<PaymentsInboxConsumer<TMessage>> logger,
-            IPaymentsInboxRepository inboxRepository) : IConsumer<TMessage> where TMessage : IntegrationEvent
+            NpgsqlDataSource dataSource,
+            ILogger<PaymentsInboxConsumer<TMessage>> logger) : IConsumer<TMessage> where TMessage : IntegrationEvent
 {
     public async Task Consume(ConsumeContext<TMessage> context)
     {
-        var messageId = context.Message.Id;
-        var isDuplicate = await inboxRepository.FindDuplicate(messageId);
 
-        if(isDuplicate)
+        await using(var connection = await dataSource.OpenConnectionAsync(context.CancellationToken))
         {
-            logger.LogWarning("This event is already in PaymentsInbox table", messageId);
-            return;
-        }
+            var sql = """
+                        INSERT INTO "payments"."inbox_messages" ("Id", "Type", "Content", "OccuredOnTime")
+                        VALUES (@MessageId, @MessageType, CAST(@MessageContent AS jsonb), @OccuredOn)
+                        ON CONFLICT ("Id") DO NOTHING
+                    """;
+            
+            var affectedRows = await connection.ExecuteAsync(
+                sql, 
+                new
+                {
+                    MessageId = context.Message.Id,
+                    MessageType = context.Message.GetType().AssemblyQualifiedName,
+                    MessageContent = JsonSerializer.Serialize(context.Message),
+                    OccuredOn = DateTime.UtcNow
+                });
 
-        await inboxRepository.AddInboxMessage(context.Message, messageId, context.CancellationToken);
+            if(affectedRows == 0)
+            {
+                logger.LogWarning($"Duplicate message detected in Inbox. MessageId: {context.Message.Id}, MessageType: {context.Message.GetType().Name}",
+                                  context.Message.Id,
+                                  context.Message.GetType().Name);
+                return;
+            }
+        }
     }
 }
