@@ -56,15 +56,16 @@ public class OutboxProcessTests : BaseIntegrationTests
 
         while(_publishEndpoint.FailCounts >= _publishEndpoint.Attempts)
         {
+            await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken);
+
             await OutboxIdentityWorker.ExecuteEventProcessingAsync(CancellationToken.None);
+
+            predictedRetry++;
 
             outboxMessage = await GetMessage(cancellationToken);
 
             if(_publishEndpoint.Attempts < _publishEndpoint.FailCounts)
-                outboxMessage!.RetryCount.Should().Be(predictedRetry++);
-
-
-            await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken);
+                outboxMessage!.RetryCount.Should().Be(predictedRetry);
         }
 
         outboxMessage = await GetMessage(cancellationToken);
@@ -77,6 +78,6 @@ public class OutboxProcessTests : BaseIntegrationTests
         outboxMessage.LockedBy.Should().BeNull();
         outboxMessage.LockedUntil.Should().BeNull();
         outboxMessage.ProcessedOnTime.Should().NotBeNull();
-
+        
     }
 }
